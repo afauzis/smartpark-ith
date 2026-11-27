@@ -12,8 +12,7 @@ print("  - Slot A : TRIG Pin 19 | ECHO Pin 23 | LED A Pin 13")
 print("  - Slot B : TRIG Pin 18 | ECHO Pin 5  | LED B Pin 12")
 print("  - Slot C : TRIG Pin 17 | ECHO Pin 16 | LED C Pin 14")
 print("  - Motor Servo Palang Gerbang : Pin 15")
-print("  - Sensor Cahaya LDR          : Pin 34")
-print("  - Tombol Fisik Maket (Btn)   : Pin 4")
+print("  - Tombol Fisik Maket (Btn)   : Pin 4 (Opsional)")
 print("-" * 85)
 print(" KONTROL GERBANG MANUAL:")
 print("  -> Tekan tombol Enter di keyboard ini (atau pencet tombol fisik Pin 4)")
@@ -56,7 +55,7 @@ sp.Write("\x03\x03\r\n")
 time.sleep(0.3)
 _ = sp.ReadExisting()
 
-code = r"""from machine import Pin, ADC, PWM, time_pulse_us
+code = r"""from machine import Pin, PWM, time_pulse_us
 import time
 import sys
 import select
@@ -67,13 +66,6 @@ trig2 = Pin(18, Pin.OUT); echo2 = Pin(5, Pin.IN, Pin.PULL_DOWN);  led_b = Pin(12
 trig3 = Pin(17, Pin.OUT); echo3 = Pin(16, Pin.IN, Pin.PULL_DOWN); led_c = Pin(14, Pin.OUT)
 
 btn = Pin(4, Pin.IN, Pin.PULL_UP)
-
-ldr = ADC(Pin(34))
-try:
-    ldr.atten(ADC.ATTN_11DB)
-except:
-    pass
-
 servo = PWM(Pin(15), freq=50)
 
 def set_servo(deg):
@@ -138,13 +130,8 @@ while True:
     stB = "TERISI" if st2_t else "KOSONG"
     stC = "TERISI" if st3_t else "KOSONG"
     
-    try:
-        val_ldr = ldr.read()
-    except:
-        val_ldr = 0
-        
     sisa = (1 if not st1_t else 0) + (1 if not st2_t else 0) + (1 if not st3_t else 0)
-    print(f"SLOT|{stA}|{j1:4.1f}|{stB}|{j2:4.1f}|{stC}|{j3:4.1f}|{sisa}|{val_ldr}")
+    print(f"SLOT|{stA}|{j1:4.1f}|{stB}|{j2:4.1f}|{stC}|{j3:4.1f}|{sisa}")
     
     # Cek Perintah Buka Gerbang
     buka = False
@@ -210,13 +197,12 @@ try:
                     continue
                 if line.startswith("SLOT|"):
                     parts = line.split("|")
-                    if len(parts) >= 9:
+                    if len(parts) >= 8:
                         stA = parts[1]; jrA = parts[2]
                         stB = parts[3]; jrB = parts[4]
                         stC = parts[5]; jrC = parts[6]
                         sisa = parts[7]
-                        ldr_v = parts[8]
-                        sys.stdout.write(f"\r[STATUS] A:{stA:6s} ({jrA}cm) | B:{stB:6s} ({jrB}cm) | C:{stC:6s} ({jrC}cm) || SISA: {sisa}/3 (LDR: {ldr_v})")
+                        sys.stdout.write(f"\r[STATUS] A:{stA:6s} ({jrA}cm) | B:{stB:6s} ({jrB}cm) | C:{stC:6s} ({jrC}cm) || SISA: {sisa}/3   ")
                         sys.stdout.flush()
                 else:
                     print(f"\n{line}")

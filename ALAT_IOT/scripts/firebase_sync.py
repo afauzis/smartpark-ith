@@ -2,7 +2,6 @@ import clr
 import time
 import sys
 import threading
-import json
 import requests
 from System.IO.Ports import SerialPort
 
@@ -16,7 +15,6 @@ print("  - Slot A : TRIG = Pin 19 | ECHO = Pin 23 | LED A = Pin 13")
 print("  - Slot B : TRIG = Pin 18 | ECHO = Pin 5  | LED B = Pin 12")
 print("  - Slot C : TRIG = Pin 17 | ECHO = Pin 16 | LED C = Pin 14")
 print("  - Servo  : Sinyal PWM = Pin 15 (Palang Gerbang Masuk)")
-print("  - LDR    : Pin 34 (Sensor Cahaya)")
 print("-" * 85)
 print(" CARA PENGUJIAN LIVE:")
 print(" 1. Buka file 'D:\\SEMESTER 5\\PTC\\ALAT_IOT\\web\\index.html' di browser.")
@@ -52,7 +50,7 @@ try:
     sp.Open()
 except Exception as e:
     print(f"\n[GAGAL BUKA PORT {target_port}]: {e}")
-    print("Pastikan tidak ada jendela atau terminal lain yang sedang memakai port ini!")
+    print("Pastikan tidak ada jendela atau terminal lain (seperti Thonny) yang memakai port ini!")
     input("\nTekan Enter untuk keluar...")
     sys.exit(1)
 
@@ -61,8 +59,8 @@ sp.Write("\x03\x03\r\n")
 time.sleep(0.3)
 _ = sp.ReadExisting()
 
-# Firmware MicroPython Lengkap (3 Slot + 3 LED + Servo + LDR + Filter Median)
-esp32_code = r"""from machine import Pin, ADC, PWM, time_pulse_us
+# Firmware MicroPython Lengkap (3 Slot + 3 LED + Servo + Filter Median)
+esp32_code = r"""from machine import Pin, PWM, time_pulse_us
 import time
 import sys
 import select
@@ -89,13 +87,6 @@ try:
 except:
     servo.duty(0)
 
-# Sensor Cahaya LDR
-ldr = ADC(Pin(34))
-try:
-    ldr.atten(ADC.ATTN_11DB)
-except:
-    pass
-
 btn = Pin(4, Pin.IN, Pin.PULL_UP)
 poll = select.poll()
 poll.register(sys.stdin, select.POLLIN)
@@ -111,7 +102,12 @@ def baca_jarak_filter(trig, echo):
         d = time_pulse_us(echo, 1, 25000)
         if d > 0:
             vals.append((d * 0.0343) / 2.0)
-        time.sleep_ms(6)
+        elif echo.value() == 1:
+            echo.init(Pin.OUT)
+            echo.value(0)
+            time.sleep_ms(3)
+            echo.init(Pin.IN, Pin.PULL_DOWN)
+        time.sleep_ms(8)
     if not vals:
         return 999.0
     vals.sort()
@@ -150,12 +146,7 @@ while True:
     stB = "TERISI" if st2_t else "KOSONG"
     stC = "TERISI" if st3_t else "KOSONG"
     
-    try:
-        cahaya = ldr.read()
-    except:
-        cahaya = 0
-        
-    print(f"MULTI|{stA}|{j1:.1f}|{stB}|{j2:.1f}|{stC}|{j3:.1f}|{cahaya}")
+    print(f"MULTI|{stA}|{j1:.1f}|{stB}|{j2:.1f}|{stC}|{j3:.1f}")
     
     # Cek perintah buka gerbang dari web atau tombol
     buka_cmd = False
@@ -185,7 +176,7 @@ while True:
     time.sleep(0.25)
 """
 
-print("\n[1/3] Mengunggah firmware sistem ke ESP32...")
+print("\n[1/3] Mengunggah firmware sensor ke ESP32...")
 sp.Write("\x05")
 time.sleep(0.1)
 for line in esp32_code.splitlines():
@@ -209,14 +200,14 @@ stop_flag = False
 current_data = {
     "a": {"status": "KOSONG", "jarak": 999.0},
     "b": {"status": "KOSONG", "jarak": 999.0},
-    "c": {"status": "KOSONG", "jarak": 999.0},
-    "ldr": 0
+    "c": {"status": "KOSONG", "jarak": 999.0}
 }
 lock = threading.Lock()
 
 def firebase_sync_worker():
     last_sent_str = ""
     last_sent_time = 0
+    prev_status = {"a": "KOSONG", "b": "KOSONG", "c": "KOSONG"}
     
     while not stop_flag:
         time.sleep(0.35)
@@ -227,19 +218,25 @@ def firebase_sync_worker():
             jrB = current_data["b"]["jarak"]
             stC = current_data["c"]["status"]
             jrC = current_data["c"]["jarak"]
-            cahaya = current_data["ldr"]
             
         now = time.time()
-        curr_sig = f"{stA}-{stB}-{stC}-{cahaya}"
+        curr_sig = f"{stA}-{stB}-{stC}"
         
-        # Kirim update slot ke Firebase jika ada perubahan atau tiap 2 detik
+        # Kirim update multi-path ke Firebase agar data plat/kode_unik dari AI tidak tertimpa saat mobil masih parkir
         if (curr_sig != last_sent_str) or (now - last_sent_time > 2.0):
             try:
                 payload = {
-                    "slot_a": {"status": stA, "jarak": jrA, "ldr": cahaya},
-                    "slot_b": {"status": stB, "jarak": jrB, "ldr": cahaya},
-                    "slot_c": {"status": stC, "jarak": jrC, "ldr": cahaya}
+                    "slot_a/status": stA, "slot_a/jarak": jrA,
+                    "slot_b/status": stB, "slot_b/jarak": jrB,
+                    "slot_c/status": stC, "slot_c/jarak": jrC
                 }
+                # Reset plat & kode_unik hanya jika mobil baru keluar (TERISI -> KOSONG)
+                for k, st_curr in [("a", stA), ("b", stB), ("c", stC)]:
+                    if prev_status[k] == "TERISI" and st_curr == "KOSONG":
+                        payload[f"slot_{k}/plat"] = "-"
+                        payload[f"slot_{k}/kode_unik"] = "-"
+                    prev_status[k] = st_curr
+
                 requests.patch(f"{FIREBASE_URL}/slots.json", json=payload, timeout=2.0)
                 last_sent_str = curr_sig
                 last_sent_time = now
@@ -282,17 +279,14 @@ try:
                         jrB = float(parts[4])
                         stC = parts[5]
                         jrC = float(parts[6])
-                        cahaya = int(parts[7]) if len(parts) >= 8 else 0
                         
                         with lock:
                             current_data["a"] = {"status": stA, "jarak": jrA}
                             current_data["b"] = {"status": stB, "jarak": jrB}
                             current_data["c"] = {"status": stC, "jarak": jrC}
-                            current_data["ldr"] = cahaya
                             
-                        # Hitung slot kosong
                         kosong_count = (1 if stA=="KOSONG" else 0) + (1 if stB=="KOSONG" else 0) + (1 if stC=="KOSONG" else 0)
-                        sys.stdout.write(f"\r[ESP32 -> WEB] A: {stA:6s} | B: {stB:6s} | C: {stC:6s} || TERSEDIA: {kosong_count}/3 (LDR: {cahaya})")
+                        sys.stdout.write(f"\r[ESP32 -> WEB] A: {stA:6s} ({jrA:4.1f}cm) | B: {stB:6s} ({jrB:4.1f}cm) | C: {stC:6s} ({jrC:4.1f}cm) || TERSEDIA: {kosong_count}/3   ")
                         sys.stdout.flush()
                 elif line.startswith("[AKSI]") or line.startswith("[SELESAI_GERBANG]"):
                     print(f"\n{line}")

@@ -28,15 +28,11 @@
  LED 3 (Slot C)          | Anoda (+ Kaki Pjg)    | Pin 14 (GPIO 14)
                          | Katoda (- Kaki Pdk)   | Resistor 220 Ohm -> Rel GND
 -------------------------+-----------------------+------------------------------
- SENSOR CAHAYA (LDR)     | VCC                   | Rel 3.3V (Rel Merah)
-                         | GND                   | Rel GND (Rel Biru)
-                         | AO (Analog Output)    | Pin 34 (GPIO 34 - Sisi Kiri)
--------------------------+-----------------------+------------------------------
  MOTOR SERVO SG90        | Merah (Power)         | Rel 3.3V (atau VIN 5V)
  (Palang Pintu Portal)   | Cokelat / Hitam (GND) | Rel GND (Rel Biru)
                          | Oranye / Kuning (PWM) | Pin 15 (GPIO 15)
 -------------------------+-----------------------+------------------------------
- TOMBOL FISIK (Btn)      | Kaki 1                | Pin 4 (GPIO 4)
+ TOMBOL FISIK (Opsional) | Kaki 1                | Pin 4 (GPIO 4)
  (Manual Gate Override)  | Kaki 2                | Rel GND
 -------------------------+-----------------------+------------------------------
  KAMERA AI WEBCAM EYESEC | Port USB              | Colok Langsung ke USB Laptop
@@ -49,7 +45,7 @@
 3. "MENU_UTAMA_IOT.bat"              -> Menu angka 1-8 pusat kontrol serbaguna
 4. "1_TES_SENSOR_DAN_LED.bat"        -> Cek live 3 sensor ultrasonik + 3 LED
 5. "2_TES_GERBANG_SERVO.bat"         -> Cek gerakan buka-tutup motor servo (0-90-0 deg)
-6. "3_SISTEM_PARKIR_LENGKAP.bat"     -> Sistem offline lengkap (3 slot + servo + LDR)
+6. "3_SISTEM_PARKIR_LENGKAP.bat"     -> Sistem offline lengkap (3 slot + 3 LED + servo)
 7. "5_KAMERA_AI_DETEKSI_PLAT.bat"    -> OpenCV Computer Vision plat nomor EyeSec
 8. "FLASH_FIRMWARE_MANDIRI_ESP32.bat"-> Tanam program ke chip ESP32 (jalan mandiri)
 9. "HAPUS_INGATAN_ESP32.bat"         -> Hapus program mandiri (reset ke setelan pabrik)
@@ -71,15 +67,6 @@
    SOLUSI  : Pastikan kabel oranye rapat di Pin 15, dan kabel merah di 3.3V/VIN.
 
 4. GEJALA: Error "Access to the port COM3 is denied" saat jalankan file .bat.
-   PENYEBAB: Ada terminal atau jendela lain yang masih membuka port COM3.
-   SOLUSI  : Dobel klik file "0_RESET_PORT_COM3.bat".
-
---------------------------------------------------------------------------------
-[4] TIPS MENGHADAPI DOSEN SAAT UJIAN / EKSPO:
---------------------------------------------------------------------------------
-Jika kabel tersenggol saat maket dipindah, gunakan kalimat tenang ini:
-"Mohon izin 10 detik Pak Riswandi, ada jumper sensor yang sedikit kendor saat
-pemindahan maket. Saya isolasi masalahnya lewat Menu Troubleshooting."
-Lalu buka "MENU_UTAMA_IOT.bat" dan pilih pengujian unit yang bermasalah.
-Dosen penguji akan kagum melihat kesiapan sistematis dan profesionalisme Anda!
+   PENYEBAB: Ada terminal atau Thonny IDE yang masih membuka port COM3.
+   SOLUSI  : Tutup Thonny IDE atau dobel klik file "0_RESET_PORT_COM3.bat".
 ================================================================================

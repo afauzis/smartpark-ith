@@ -12,7 +12,7 @@ echo   --- SISTEM UTAMA INTEGRASI (DEMO UJIAN) ---
 echo   [1] Jalankan SINKRONISASI LIVE FIREBASE (ESP32 ^<---^> Web Cloud)
 echo   [2] Buka Portal Website SmartPark ITH di Browser
 echo   [3] Aktifkan KAMERA AI WEBCAM EYESEC (Computer Vision / Baca Plat)
-echo   [4] Jalankan SISTEM OFFLINE LENGKAP (3 Slot + 3 LED + Servo + LDR)
+echo   [4] Jalankan SISTEM OFFLINE LENGKAP (3 Slot + 3 LED + Servo)
 echo.
 echo   --- FIRMWARE MANDIRI ESP32 (TANPA PC) ---
 echo   [5] FLASH FIRMWARE MANDIRI KE CHIP ESP32 (Tanam main.py)

@@ -8,7 +8,7 @@ print("     FLASH FIRMWARE PERMANEN KE DALAM MEMORI ESP32 (MAIN.PY)")
 print("            SMARTPARK ITH - PERSIAPAN UJIAN TAHAP 2")
 print("=" * 80)
 print(" Fungsi Script Ini:")
-print(" Menanam program 3 Slot + 3 LED + Servo + LDR LANGSUNG ke chip ESP32.")
+print(" Menanam program 3 Slot + 3 LED + Servo Gerbang LANGSUNG ke chip ESP32.")
 print(" Setelah di-flash, ESP32 kamu bisa jalan SENDIRI secara mandiri")
 print(" kapanpun dicolok ke sumber daya (laptop/powerbank/charger HP)!")
 print("-" * 80)
@@ -44,7 +44,7 @@ time.sleep(0.3)
 _ = sp.ReadExisting()
 
 # Script MicroPython Lengkap yang akan ditanam permanen ke main.py
-firmware_code = r'''from machine import Pin, ADC, PWM, time_pulse_us
+firmware_code = r'''from machine import Pin, PWM, time_pulse_us
 import time
 import sys
 import select
@@ -59,12 +59,7 @@ led_a = Pin(13, Pin.OUT)
 led_b = Pin(12, Pin.OUT)
 led_c = Pin(14, Pin.OUT)
 
-# Sensor Cahaya LDR & Tombol Fisik
-ldr = ADC(Pin(34))
-try:
-    ldr.atten(ADC.ATTN_11DB)
-except:
-    pass
+# Tombol Fisik Opsional
 btn = Pin(4, Pin.IN, Pin.PULL_UP)
 
 # Motor Servo Palang Gerbang
@@ -99,7 +94,12 @@ def baca_jarak(trig, echo):
         d = time_pulse_us(echo, 1, 25000)
         if d > 0:
             vals.append((d * 0.0343) / 2.0)
-        time.sleep_ms(6)
+        elif echo.value() == 1:
+            echo.init(Pin.OUT)
+            echo.value(0)
+            time.sleep_ms(3)
+            echo.init(Pin.IN, Pin.PULL_DOWN)
+        time.sleep_ms(8)
     if not vals:
         return 999.0
     vals.sort()
@@ -136,16 +136,10 @@ while True:
     st2 = "TERISI" if st2_terisi else "KOSONG"
     st3 = "TERISI" if st3_terisi else "KOSONG"
     
-    # 2. Baca Sensor LDR
-    try:
-        nl = ldr.read()
-    except:
-        nl = 0
+    # 2. Cetak data telemetri ke Serial USB
+    print(f"MULTI|{st1}|{j1:.1f}|{st2}|{j2:.1f}|{st3}|{j3:.1f}")
     
-    # 3. Cetak data telemetri ke Serial USB
-    print(f"MULTI|{st1}|{j1:.1f}|{st2}|{j2:.1f}|{st3}|{j3:.1f}|{nl}")
-    
-    # 4. Cek Perintah Buka dari Komputer / Web / Tombol
+    # 3. Cek Perintah Buka dari Komputer / Web / Tombol
     buka = False
     if poll.poll(0):
         line = sys.stdin.readline().strip()

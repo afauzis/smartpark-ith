@@ -106,7 +106,7 @@
                         <div class="flex justify-between items-center">
                             <div>
                                 <span class="text-2xl font-black text-white">SLOT A</span>
-                                <span class="block text-[11px] text-indigo-400 font-bold">⚡ Hardware ESP32</span>
+                                <span class="block text-[11px] text-indigo-400 font-bold">⚡ Sensor Ultrasonik 1</span>
                             </div>
                             <span id="badge-slot-a" class="px-3.5 py-1 text-xs font-black rounded-full bg-slate-800 text-slate-400 border border-slate-700">MEMUAT</span>
                         </div>
@@ -115,8 +115,8 @@
                             <span id="text-slot-a" class="font-extrabold text-sm text-slate-400 uppercase">Mengecek Sensor...</span>
                         </div>
                         <div class="text-xs text-slate-400 flex justify-between border-t border-slate-800 pt-3">
-                            <span>Kondisi Cahaya:</span>
-                            <b id="ldr-kondisi-a" class="text-slate-200">-</b>
+                            <span>Jarak Sensor:</span>
+                            <b id="jarak-card-a" class="text-slate-200 font-mono">-</b>
                         </div>
                     </div>
 
@@ -125,7 +125,7 @@
                         <div class="flex justify-between items-center">
                             <div>
                                 <span class="text-2xl font-black text-white">SLOT B</span>
-                                <span class="block text-[11px] text-slate-500 font-medium">Virtual / Sensor 2</span>
+                                <span class="block text-[11px] text-indigo-400 font-bold">⚡ Sensor Ultrasonik 2</span>
                             </div>
                             <span id="badge-slot-b" class="px-3.5 py-1 text-xs font-black rounded-full bg-slate-800 text-slate-400 border border-slate-700">MEMUAT</span>
                         </div>
@@ -134,8 +134,8 @@
                             <span id="text-slot-b" class="font-extrabold text-sm text-slate-400 uppercase">Mengecek Sensor...</span>
                         </div>
                         <div class="text-xs text-slate-400 flex justify-between border-t border-slate-800 pt-3">
-                            <span>Kondisi Cahaya:</span>
-                            <b id="ldr-kondisi-b" class="text-slate-200">NORMAL</b>
+                            <span>Jarak Sensor:</span>
+                            <b id="jarak-card-b" class="text-slate-200 font-mono">-</b>
                         </div>
                     </div>
 
@@ -144,7 +144,7 @@
                         <div class="flex justify-between items-center">
                             <div>
                                 <span class="text-2xl font-black text-white">SLOT C</span>
-                                <span class="block text-[11px] text-slate-500 font-medium">Virtual / Sensor 3</span>
+                                <span class="block text-[11px] text-indigo-400 font-bold">⚡ Sensor Ultrasonik 3</span>
                             </div>
                             <span id="badge-slot-c" class="px-3.5 py-1 text-xs font-black rounded-full bg-slate-800 text-slate-400 border border-slate-700">MEMUAT</span>
                         </div>
@@ -153,8 +153,8 @@
                             <span id="text-slot-c" class="font-extrabold text-sm text-slate-400 uppercase">Mengecek Sensor...</span>
                         </div>
                         <div class="text-xs text-slate-400 flex justify-between border-t border-slate-800 pt-3">
-                            <span>Kondisi Cahaya:</span>
-                            <b id="ldr-kondisi-c" class="text-slate-200">NORMAL</b>
+                            <span>Jarak Sensor:</span>
+                            <b id="jarak-card-c" class="text-slate-200 font-mono">-</b>
                         </div>
                     </div>
                 </div>
@@ -228,8 +228,7 @@
                                 <th class="px-6 py-4">Slot</th>
                                 <th class="px-6 py-4">Status</th>
                                 <th class="px-6 py-4">Sensor Jarak (Ultrasonik)</th>
-                                <th class="px-6 py-4">Sensor Cahaya (LDR)</th>
-                                <th class="px-6 py-4">Plat Terdeteksi</th>
+                                <th class="px-6 py-4">Plat / Kode Unik</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-700 font-medium">
@@ -237,21 +236,18 @@
                                 <td class="px-6 py-4 font-black text-white">SLOT A (Fisik)</td>
                                 <td class="px-6 py-4"><span id="tbl-status-a" class="px-3 py-1 text-xs font-black rounded-full bg-slate-700 text-slate-300">MEMUAT</span></td>
                                 <td class="px-6 py-4 font-mono font-bold" id="tbl-jarak-a">-</td>
-                                <td class="px-6 py-4 font-mono font-bold" id="tbl-ldr-a">-</td>
                                 <td class="px-6 py-4 font-black uppercase text-indigo-400" id="tbl-plat-a">-</td>
                             </tr>
                             <tr>
-                                <td class="px-6 py-4 font-black text-white">SLOT B (Virtual)</td>
+                                <td class="px-6 py-4 font-black text-white">SLOT B (Fisik)</td>
                                 <td class="px-6 py-4"><span id="tbl-status-b" class="px-3 py-1 text-xs font-black rounded-full bg-slate-700 text-slate-300">MEMUAT</span></td>
                                 <td class="px-6 py-4 font-mono font-bold" id="tbl-jarak-b">-</td>
-                                <td class="px-6 py-4 font-mono font-bold" id="tbl-ldr-b">150</td>
                                 <td class="px-6 py-4 font-black uppercase text-indigo-400" id="tbl-plat-b">-</td>
                             </tr>
                             <tr>
-                                <td class="px-6 py-4 font-black text-white">SLOT C (Virtual)</td>
+                                <td class="px-6 py-4 font-black text-white">SLOT C (Fisik)</td>
                                 <td class="px-6 py-4"><span id="tbl-status-c" class="px-3 py-1 text-xs font-black rounded-full bg-slate-700 text-slate-300">MEMUAT</span></td>
                                 <td class="px-6 py-4 font-mono font-bold" id="tbl-jarak-c">-</td>
-                                <td class="px-6 py-4 font-mono font-bold" id="tbl-ldr-c">180</td>
                                 <td class="px-6 py-4 font-black uppercase text-indigo-400" id="tbl-plat-c">-</td>
                             </tr>
                         </tbody>
@@ -327,7 +323,7 @@
 
             const slotKeys = ['a', 'b', 'c'];
             slotKeys.forEach(k => {
-                const s = data['slot_' + k] || { status: 'KOSONG', plat: '-', ldr: 0, jarak: 0 };
+                const s = data['slot_' + k] || { status: 'KOSONG', plat: '-', kode_unik: '-', jarak: 0 };
                 const isTerisi = (s.status && s.status.toUpperCase() === 'TERISI');
                 if (isTerisi) countTerisi++;
 
@@ -336,12 +332,11 @@
                 const text = document.getElementById('text-slot-' + k);
                 const icon = document.getElementById('icon-slot-' + k);
                 const card = document.getElementById('card-slot-' + k);
-                const ldrKondisi = document.getElementById('ldr-kondisi-' + k);
+                const jarakCard = document.getElementById('jarak-card-' + k);
 
                 // Table
                 const tblStat = document.getElementById('tbl-status-' + k);
                 const tblJrk = document.getElementById('tbl-jarak-' + k);
-                const tblLdr = document.getElementById('tbl-ldr-' + k);
                 const tblPlt = document.getElementById('tbl-plat-' + k);
 
                 if (isTerisi) {
@@ -366,14 +361,10 @@
                     tblStat.className = 'px-3 py-1 text-xs font-black rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
                 }
 
-                if (ldrKondisi) {
-                    const ldrVal = Number(s.ldr) || 0;
-                    ldrKondisi.innerText = (ldrVal > 2000) ? 'GELAP (' + ldrVal + ')' : 'TERANG (' + ldrVal + ')';
-                }
-
-                if (tblJrk) tblJrk.innerText = s.jarak ? (s.jarak + ' cm') : (isTerisi ? '< 10 cm' : '> 10 cm');
-                if (tblLdr) tblLdr.innerText = s.ldr ? s.ldr : '-';
-                if (tblPlt) tblPlt.innerText = s.plat ? s.plat : '-';
+                const jrkTxt = s.jarak ? (s.jarak + ' cm') : (isTerisi ? '< 12 cm' : '> 15 cm');
+                if (jarakCard) jarakCard.innerText = jrkTxt;
+                if (tblJrk) tblJrk.innerText = jrkTxt;
+                if (tblPlt) tblPlt.innerText = (s.kode_unik && s.kode_unik !== '-') ? s.kode_unik : (s.plat ? s.plat : '-');
             });
 
             // Sisa Slot Counter

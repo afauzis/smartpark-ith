@@ -1,6 +1,7 @@
 # ==============================================================================
 # SMARTPARK ITH - FIRMWARE RESMI ESP32 (MICROPYTHON)
 # Capstone PTC - Syafiq Muttaqin (NIM: 241011130)
+# Komponen: 3x Sensor Ultrasonik HC-SR04 + 3x Lampu LED + 1x Motor Servo SG90
 # ==============================================================================
 # CARA PAKAI DI THONNY IDE:
 # 1. Colok ESP32 ke laptop.
@@ -10,7 +11,7 @@
 # 5. Selesai! ESP32 akan langsung menjalankan kode ini secara otomatis tiap kali hidup.
 # ==============================================================================
 
-from machine import Pin, ADC, PWM, time_pulse_us
+from machine import Pin, PWM, time_pulse_us
 import time
 import sys
 import select
@@ -27,14 +28,7 @@ trig2 = Pin(18, Pin.OUT); echo2 = Pin(5, Pin.IN, Pin.PULL_DOWN);  led_b = Pin(12
 # Slot C: Ultrasonik Pin 17/16 | LED Pin 14
 trig3 = Pin(17, Pin.OUT); echo3 = Pin(16, Pin.IN, Pin.PULL_DOWN); led_c = Pin(14, Pin.OUT)
 
-# Sensor Cahaya LDR (Pin 34)
-ldr = ADC(Pin(34))
-try:
-    ldr.atten(ADC.ATTN_11DB)
-except:
-    pass
-
-# Tombol Fisik Manual (Pin 4)
+# Tombol Fisik Manual Opsional (Pin 4)
 btn = Pin(4, Pin.IN, Pin.PULL_UP)
 
 # Motor Servo SG90 Palang Gerbang (Pin 15)
@@ -47,19 +41,32 @@ def set_servo(deg):
     except:
         servo.duty(int(u16 / 64))
 
-# Posisi awal palang tertutup (0 Derajat)
+def buka():
+    print("[AKSI] Palang Gerbang Membuka 90 Derajat (Mobil Masuk)...")
+    set_servo(90)
+    time.sleep(2.5)
+    print("[AKSI] Palang Gerbang Menutup 0 Derajat...")
+    set_servo(0)
+    time.sleep(1.0)
+    try:
+        servo.duty_u16(0)
+    except:
+        servo.duty(0)
+    time.sleep_ms(200) # Stabilisasi tegangan setelah servo berhenti
+    print("[SELESAI_GERBANG]")
 set_servo(0)
 time.sleep_ms(300)
 try:
     servo.duty_u16(0)
 except:
     servo.duty(0)
+time.sleep_ms(200)
 
 poll = select.poll()
 poll.register(sys.stdin, select.POLLIN)
 
 # ------------------------------------------------------------------------------
-# 2. FUNGSI PEMBACAAN ULTRASONIK (FILTER MEDIAN 3 SAMPEL ANTI-FLICKER)
+# 2. FUNGSI PEMBACAAN ULTRASONIK (FILTER MEDIAN + AUTO-RECOVERY ANTI-HANG)
 # ------------------------------------------------------------------------------
 def baca_jarak(trig, echo):
     vals = []
@@ -72,7 +79,13 @@ def baca_jarak(trig, echo):
         d = time_pulse_us(echo, 1, 25000)
         if d > 0:
             vals.append((d * 0.0343) / 2.0)
-        time.sleep_ms(6)
+        elif echo.value() == 1:
+            # Auto-reset jika pin ECHO HC-SR04 nyangkut HIGH akibat kejut arus servo
+            echo.init(Pin.OUT)
+            echo.value(0)
+            time.sleep_ms(3)
+            echo.init(Pin.IN, Pin.PULL_DOWN)
+        time.sleep_ms(8)
     if not vals:
         return 999.0
     vals.sort()
@@ -115,38 +128,22 @@ while True:
     st2 = "TERISI" if st2_terisi else "KOSONG"
     st3 = "TERISI" if st3_terisi else "KOSONG"
     
-    # Baca Sensor LDR
-    try:
-        nl = ldr.read()
-    except:
-        nl = 0
-    
     # Format telemetri serial untuk dikirim ke Dashboard Web / Firebase
-    print(f"MULTI|{st1}|{j1:.1f}|{st2}|{j2:.1f}|{st3}|{j3:.1f}|{nl}")
+    print(f"MULTI|{st1}|{j1:.1f}|{st2}|{j2:.1f}|{st3}|{j3:.1f}")
     
     # Cek Perintah Buka Gerbang dari USB Serial / Tombol Fisik
-    buka = False
+    buka_cmd = False
     if poll.poll(0):
-        line = sys.stdin.readline().strip()
-        if "OPEN" in line:
-            buka = True
+        line = sys.stdin.readline().strip().upper()
+        if "OPEN" in line or line == "O":
+            buka_cmd = True
             
     cb = btn.value()
     if cb == 0 and last_btn == 1:
-        buka = True
+        buka_cmd = True
     last_btn = cb
     
-    if buka:
-        print("[AKSI] Palang Gerbang Membuka 90 Derajat (Mobil Masuk)...")
-        set_servo(90)
-        time.sleep(2.5)
-        print("[AKSI] Palang Gerbang Menutup 0 Derajat...")
-        set_servo(0)
-        time.sleep(1.0)
-        try:
-            servo.duty_u16(0)
-        except:
-            servo.duty(0)
-        print("[SELESAI_GERBANG]")
+    if buka_cmd:
+        buka()
         
     time.sleep(0.2)
