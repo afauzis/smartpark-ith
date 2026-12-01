@@ -8,26 +8,44 @@ print("   TES MOTOR SERVO SG90 - PALANG PINTU GERBANG (SMARTPARK ITH)")
 print("   Pin Sinyal: GPIO 15")
 print("=" * 65)
 
-avail_ports = list(SerialPort.GetPortNames())
-usb_ports = [p for p in avail_ports if p.upper() != "COM1"]
+def pilih_port_esp32():
+    import winreg
+    usb_candidates = []
+    bth_ports = set()
+    try:
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DEVICEMAP\SERIALCOMM")
+        i = 0
+        while True:
+            try:
+                dev_name, port_name, _ = winreg.EnumValue(key, i)
+                p_up = port_name.upper()
+                if "BTHMODEM" in dev_name.upper():
+                    bth_ports.add(p_up)
+                elif p_up != "COM1" and dev_name.upper() != r"\DEVICE\SERIAL0":
+                    usb_candidates.append(p_up)
+                i += 1
+            except OSError:
+                break
+    except Exception:
+        pass
+    avail_ports = [p.upper() for p in SerialPort.GetPortNames()]
+    if not usb_candidates:
+        usb_candidates = [p for p in avail_ports if p != "COM1" and p not in bth_ports]
+    usb_candidates = sorted(set(usb_candidates), key=lambda x: int(x.replace("COM", "")) if x.replace("COM", "").isdigit() else 99)
+    if not usb_candidates:
+        print("\n[ERROR FATAL] ESP32 TIDAK TERDETEKSI DI PORT USB LAPTOP!")
+        input("\nTekan Enter untuk keluar...")
+        sys.exit(1)
+    if len(usb_candidates) == 1:
+        return usb_candidates[0]
+    default_p = usb_candidates[-1]
+    print(f"\nTerdeteksi beberapa port: {', '.join(usb_candidates)}")
+    pilih = input(f"Ketik nomor port ESP32 (contoh: 5 untuk COM5) atau Enter untuk [{default_p}]: ").strip().upper()
+    if not pilih:
+        return default_p
+    return f"COM{pilih}" if pilih.isdigit() else pilih
 
-if not usb_ports:
-    print("\n" + "!" * 65)
-    print(" [ERROR FATAL] ESP32 TIDAK TERDETEKSI DI PORT USB LAPTOP!")
-    print("!" * 65)
-    print(f" Port terdeteksi saat ini : {avail_ports}")
-    print(" Catatan: COM1 adalah port internal laptop (BUKAN ESP32).")
-    print("\nPENYEBAB & SOLUSI:")
-    print(" 1. Kabel USB kendor/belum nancap rapat -> Colok ulang kabel USB.")
-    print(" 2. Kabel yang dipakai HANYA KABEL CASAN (tidak ada jalur data).")
-    print("    Gunakan kabel USB Data (yang bisa transfer file).")
-    print(" 3. Coba pindahkan kabel USB ke lubang colokan laptop yang lain.")
-    print(" 4. Pastikan lampu indikator merah di board ESP32 menyala.")
-    print("=" * 65)
-    input("\nTekan Enter setelah kabel diperbaiki untuk keluar...")
-    sys.exit(1)
-
-target_port = "COM3" if "COM3" in usb_ports else usb_ports[0]
+target_port = pilih_port_esp32()
 print(f"-> Berhasil mendeteksi ESP32 di port: {target_port}")
 
 sp = SerialPort(target_port, 115200)

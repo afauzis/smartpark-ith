@@ -23,22 +23,58 @@ print(" 3. Klik tombol 'Buka Gerbang' di Web -> Motor Servo di meja membuka!")
 print(" Tekan Ctrl+C di terminal ini untuk berhenti.")
 print("=" * 85)
 
-# 1. Deteksi Port USB ESP32 (Tolak COM1)
-avail_ports = list(SerialPort.GetPortNames())
-usb_ports = [p for p in avail_ports if p.upper() != "COM1"]
+# 1. Deteksi Cerdas Port USB ESP32 (Tolak COM1 & Port Bluetooth Laptop)
+def pilih_port_esp32():
+    import winreg
+    usb_candidates = []
+    bth_ports = set()
+    try:
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DEVICEMAP\SERIALCOMM")
+        i = 0
+        while True:
+            try:
+                dev_name, port_name, _ = winreg.EnumValue(key, i)
+                p_up = port_name.upper()
+                if "BTHMODEM" in dev_name.upper():
+                    bth_ports.add(p_up)
+                elif p_up != "COM1" and dev_name.upper() != r"\DEVICE\SERIAL0":
+                    usb_candidates.append(p_up)
+                i += 1
+            except OSError:
+                break
+    except Exception:
+        pass
 
-if not usb_ports:
-    print("\n" + "!" * 85)
-    print(" [ERROR FATAL] ESP32 TIDAK TERDETEKSI DI PORT USB LAPTOP!")
-    print("!" * 85)
-    print(f" Port terdeteksi saat ini : {avail_ports}")
-    print(" Catatan: COM1 adalah port internal laptop (BUKAN ESP32).")
-    print(" Pastikan kabel USB ESP32 tertancap kencang ke laptop.")
-    print("=" * 85)
-    input("\nTekan Enter untuk keluar...")
-    sys.exit(1)
+    avail_ports = [p.upper() for p in SerialPort.GetPortNames()]
+    if not usb_candidates:
+        usb_candidates = [p for p in avail_ports if p != "COM1" and p not in bth_ports]
 
-target_port = "COM3" if "COM3" in usb_ports else usb_ports[0]
+    # Urutkan berdasarkan nomor COM (port terbaru yang dicolok biasanya nomor paling besar)
+    usb_candidates = sorted(set(usb_candidates), key=lambda x: int(x.replace("COM", "")) if x.replace("COM", "").isdigit() else 99)
+
+    if not usb_candidates:
+        print("\n" + "!" * 85)
+        print(" [ERROR FATAL] ESP32 TIDAK TERDETEKSI DI PORT USB LAPTOP!")
+        print("!" * 85)
+        print(f" Port terbaca di laptop ini : {avail_ports} (Port Bluetooth diabaikan: {list(bth_ports)})")
+        print(" Pastikan kabel USB Data ESP32 tertancap kencang ke laptop!")
+        print("=" * 85)
+        input("\nTekan Enter untuk keluar...")
+        sys.exit(1)
+
+    if len(usb_candidates) == 1:
+        return usb_candidates[0]
+
+    default_p = usb_candidates[-1]
+    print(f"\nTerdeteksi beberapa port serial: {', '.join(usb_candidates)}")
+    pilih = input(f"Ketik port ESP32 (misal {default_p} atau angkanya saja), atau tekan Enter untuk [{default_p}]: ").strip().upper()
+    if not pilih:
+        return default_p
+    if pilih.isdigit():
+        pilih = f"COM{pilih}"
+    return pilih
+
+target_port = pilih_port_esp32()
 print(f"-> Terhubung ke ESP32 pada port: {target_port}")
 
 sp = SerialPort(target_port, 115200)
