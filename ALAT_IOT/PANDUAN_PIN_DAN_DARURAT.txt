@@ -1,0 +1,72 @@
+================================================================================
+          CHEATSHEET DARURAT WIRING & TROUBLESHOOTING - SMARTPARK ITH
+     Ujian Tahap 2 & Expo Capstone PTC - Syafiq Muttaqin (NIM: 241011130)
+================================================================================
+
+[1] TABEL PIN RESMI ESP32 (LOLIN32 LITE 30-PIN):
+--------------------------------------------------------------------------------
+ KOMPONEN                | KAKI / PIN ALAT       | COLOK KE ESP32 / BREADBOARD
+-------------------------+-----------------------+------------------------------
+ SENSOR 1 (Slot A)       | VCC                   | Rel 3.3V (Rel Merah)
+                         | GND                   | Rel GND (Rel Biru)
+                         | TRIG                  | Pin 19 (GPIO 19)
+                         | ECHO                  | Pin 23 (GPIO 23)
+ LED 1 (Slot A)          | Anoda (+ Kaki Pjg)    | Pin 13 (GPIO 13)
+                         | Katoda (- Kaki Pdk)   | Resistor 220 Ohm -> Rel GND
+-------------------------+-----------------------+------------------------------
+ SENSOR 2 (Slot B)       | VCC                   | Rel 3.3V (Rel Merah)
+                         | GND                   | Rel GND (Rel Biru)
+                         | TRIG                  | Pin 18 (GPIO 18)
+                         | ECHO                  | Pin 5  (GPIO 5)
+ LED 2 (Slot B)          | Anoda (+ Kaki Pjg)    | Pin 12 (GPIO 12)
+                         | Katoda (- Kaki Pdk)   | Resistor 220 Ohm -> Rel GND
+-------------------------+-----------------------+------------------------------
+ SENSOR 3 (Slot C)       | VCC                   | Rel 3.3V (Rel Merah)
+                         | GND                   | Rel GND (Rel Biru)
+                         | TRIG                  | Pin 17 (GPIO 17)
+                         | ECHO                  | Pin 16 (GPIO 16)
+ LED 3 (Slot C)          | Anoda (+ Kaki Pjg)    | Pin 14 (GPIO 14)
+                         | Katoda (- Kaki Pdk)   | Resistor 220 Ohm -> Rel GND
+-------------------------+-----------------------+------------------------------
+ MOTOR SERVO SG90        | Merah (Power)         | Rel 3.3V (atau VIN 5V)
+ (Palang Pintu Portal)   | Cokelat / Hitam (GND) | Rel GND (Rel Biru)
+                         | Oranye / Kuning (PWM) | Pin 15 (GPIO 15)
+-------------------------+-----------------------+------------------------------
+ TOMBOL FISIK (Opsional) | Kaki 1                | Pin 4 (GPIO 4)
+ (Manual Gate Override)  | Kaki 2                | Rel GND
+-------------------------+-----------------------+------------------------------
+ KAMERA AI WEBCAM EYESEC | Port USB              | Colok Langsung ke USB Laptop
+--------------------------------------------------------------------------------
+
+[2] DAFTAR FILE BATCH (.BAT) SIAP PAKAI:
+--------------------------------------------------------------------------------
+1. "4_SISTEM_LIVE_FIREBASE.bat"      -> Jembatan streaming live ke Cloud Firebase
+2. "BUKA_WEBSITE_SMARTPARK.bat"      -> Buka portal monitoring maket di browser
+3. "MENU_UTAMA_IOT.bat"              -> Menu angka 1-8 pusat kontrol serbaguna
+4. "1_TES_SENSOR_DAN_LED.bat"        -> Cek live 3 sensor ultrasonik + 3 LED
+5. "2_TES_GERBANG_SERVO.bat"         -> Cek gerakan buka-tutup motor servo (0-90-0 deg)
+6. "3_SISTEM_PARKIR_LENGKAP.bat"     -> Sistem offline lengkap (3 slot + 3 LED + servo)
+7. "5_KAMERA_AI_DETEKSI_PLAT.bat"    -> OpenCV Computer Vision plat nomor EyeSec
+8. "FLASH_FIRMWARE_MANDIRI_ESP32.bat"-> Tanam program ke chip ESP32 (jalan mandiri)
+9. "HAPUS_INGATAN_ESP32.bat"         -> Hapus program mandiri (reset ke setelan pabrik)
+10."0_RESET_PORT_COM3.bat"           -> Bebaskan port USB jika muncul 'Access Denied'
+
+--------------------------------------------------------------------------------
+[3] CIRI-CIRI SALAH COLOK & CARA ATASI CEPAT (5 DETIK):
+--------------------------------------------------------------------------------
+1. GEJALA: Jarak Ultrasonik terbaca "999.0 cm" terus meskipun didekatkan tangan.
+   PENYEBAB: Kabel TRIG dan ECHO tertukar!
+   SOLUSI  : Tukar posisi kabel TRIG dan ECHO sensor tersebut.
+
+2. GEJALA: Lampu LED tidak mau nyala saat sensor didekati tangan.
+   PENYEBAB: Kaki LED (+) dan (-) terbalik!
+   SOLUSI  : Cabut LED, putar 180 derajat (tukar kakinya).
+
+3. GEJALA: Servo tidak mau berputar atau hanya berdengung pelan.
+   PENYEBAB: Kabel sinyal PWM (oranye) lepas dari Pin 15, atau power kurang.
+   SOLUSI  : Pastikan kabel oranye rapat di Pin 15, dan kabel merah di 3.3V/VIN.
+
+4. GEJALA: Error "Access to the port COM3 is denied" saat jalankan file .bat.
+   PENYEBAB: Ada terminal atau Thonny IDE yang masih membuka port COM3.
+   SOLUSI  : Tutup Thonny IDE atau dobel klik file "0_RESET_PORT_COM3.bat".
+================================================================================
