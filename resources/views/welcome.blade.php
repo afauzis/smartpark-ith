@@ -3,151 +3,101 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SmartPark ITH - Monitoring Parkir Kampus</title>
-
-    <!-- Fonts & Tailwind CSS via CDN -->
+    <title>SPARK ITH - Smart Parking Kampus</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Logo-SPARK.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes welcome-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .rise-in { animation: welcome-rise .65s ease both; }
+        .rise-delay-1 { animation-delay: .1s; }
+        .rise-delay-2 { animation-delay: .2s; }
+        @media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
+    </style>
 </head>
 <body class="bg-slate-50 font-sans antialiased text-slate-800">
-
-    <!-- NAVIGATION BAR -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md">
-                        P
-                    </div>
-                    <div>
-                        <h1 class="font-extrabold text-lg text-slate-900 leading-tight">SmartPark ITH</h1>
-                        <p class="text-xs text-slate-500 font-medium">Sistem Monitoring Parkir Cerdas</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    @if (Route::has('login'))
-                        @auth
-                            <a href="{{ url('/dashboard') }}" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition">
-                                Dashboard Saya
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="px-4 py-2 text-slate-600 hover:text-indigo-600 font-semibold text-sm transition">
-                                Masuk (Login)
-                            </a>
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition">
-                                    Daftar
-                                </a>
-                            @endif
-                        @endauth
-                    @endif
-                </div>
+    <nav class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <a href="{{ url('/') }}" class="flex items-center gap-3" aria-label="SPARK ITH beranda">
+                <img src="{{ asset('images/Logo-SPARK.png') }}" alt="Logo SPARK ITH" class="h-11 w-11 object-contain">
+                <div><div class="text-lg font-black leading-tight text-slate-950">SPARK ITH</div><div class="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Smart Parking</div></div>
+            </a>
+            <div class="flex items-center gap-3">
+                @if (Route::has('login'))
+                    @auth
+                        <a href="{{ url('/dashboard') }}" class="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-orange-700">Buka Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}" class="px-2 py-2 text-sm font-bold text-slate-600 transition hover:text-orange-600">Masuk</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800">Daftar Akun</a>
+                        @endif
+                    @endauth
+                @endif
             </div>
         </div>
     </nav>
 
-    <!-- HERO / BANNER STATUS UTAMA -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        
-        <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div>
-                <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-full uppercase tracking-wider mb-2">
-                    Akses Publik / Guest
-                </span>
-                <h2 class="text-2xl md:text-3xl font-black text-slate-900">Informasi Ketersediaan Slot Parkir</h2>
-                <p class="text-slate-500 text-sm mt-1">Pantau ketersediaan area parkir kampus secara real-time sebelum Anda tiba.</p>
-            </div>
-            
-            <div id="general-status" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-slate-100 text-slate-600 font-extrabold text-xl shadow-inner">
-                <span>MEMUAT DATA...</span>
-            </div>
-        </div>
-
-        <!-- STATISTIK RINGKAS -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="p-6 bg-emerald-50/80 border border-emerald-200/60 rounded-2xl flex justify-between items-center">
-                <div>
-                    <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Slot Tersedia</span>
-                    <div id="stat-tersedia" class="text-4xl font-black text-emerald-800 mt-1">-</div>
-                </div>
-                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">
-                    ✓
-                </div>
-            </div>
-
-            <div class="p-6 bg-rose-50/80 border border-rose-200/60 rounded-2xl flex justify-between items-center">
-                <div>
-                    <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Slot Terisi</span>
-                    <div id="stat-terisi" class="text-4xl font-black text-rose-800 mt-1">-</div>
-                </div>
-                <div class="w-12 h-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">
-                    ✕
-                </div>
-            </div>
-        </div>
-
-        <!-- LAYOUT VISUAL 3 SLOT PARKIR -->
-        <div>
-            <h3 class="text-lg font-bold text-slate-800 mb-4">Denah Denotasi Parkir (3 Slot Utama)</h3>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- CARD SLOT A -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="text-xl font-black text-slate-800">SLOT A</span>
-                            <span id="badge-slot-a" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
-                        </div>
-                        <div class="py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            <span id="icon-slot-a" class="text-4xl block mb-2">🚗</span>
-                            <span id="text-slot-a" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
-                        </div>
+    <main>
+        <section class="relative overflow-hidden bg-slate-950">
+            <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-500/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-amber-400/10 blur-3xl"></div>
+            <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-28">
+                <div class="rise-in">
+                    <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-orange-200"><span class="h-2 w-2 rounded-full bg-orange-400"></span>Sistem parkir kampus</span>
+                    <h1 class="max-w-3xl text-4xl font-black leading-tight text-white sm:text-6xl">Parkir lebih tertata, aktivitas kampus lebih lancar.</h1>
+                    <p class="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">SPARK ITH membantu mahasiswa dan civitas kampus mengelola pengalaman parkir dengan lebih praktis, aman, dan terhubung.</p>
+                    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                        @if (Route::has('register'))<a href="{{ route('register') }}" class="rounded-xl bg-orange-500 px-6 py-3.5 text-center font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">Mulai gunakan SPARK</a>@endif
+                        <a href="#fitur" class="rounded-xl border border-slate-700 px-6 py-3.5 text-center font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">Lihat fitur</a>
                     </div>
                 </div>
-
-                <!-- CARD SLOT B -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="text-xl font-black text-slate-800">SLOT B</span>
-                            <span id="badge-slot-b" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
-                        </div>
-                        <div class="py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            <span id="icon-slot-b" class="text-4xl block mb-2">🚗</span>
-                            <span id="text-slot-b" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD SLOT C -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="text-xl font-black text-slate-800">SLOT C</span>
-                            <span id="badge-slot-c" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
-                        </div>
-                        <div class="py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            <span id="icon-slot-c" class="text-4xl block mb-2">🚗</span>
-                            <span id="text-slot-c" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
+                <div class="rise-in rise-delay-1 rounded-3xl border border-white/10 bg-white/[.07] p-5 shadow-2xl backdrop-blur">
+                    <div class="rounded-2xl bg-white p-6">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-5"><div><p class="text-xs font-bold uppercase tracking-wider text-orange-600">Portal mahasiswa</p><h2 class="mt-1 text-xl font-black text-slate-950">Semua kebutuhan parkir</h2></div><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 text-xl">P</div></div>
+                        <div class="space-y-3 pt-5">
+                            <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 font-black text-emerald-700">✓</div><div><p class="text-sm font-bold text-slate-800">Tandai lokasi kendaraan</p><p class="text-xs text-slate-500">Tidak lupa parkir di mana</p></div></div>
+                            <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100 font-black text-orange-700">⌕</div><div><p class="text-sm font-bold text-slate-800">Akses informasi kendaraan</p><p class="text-xs text-slate-500">Terhubung dengan akunmu</p></div></div>
+                            <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-200 font-black text-slate-700">◆</div><div><p class="text-sm font-bold text-slate-800">Profil pengguna kampus</p><p class="text-xs text-slate-500">Data tersimpan lebih rapi</p></div></div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
+        <section class="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+                <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    <div>
+                        <span class="text-xs font-black uppercase tracking-[.2em] text-orange-600">Informasi publik</span>
+                        <h2 class="mt-2 text-2xl font-black text-slate-950">Ketersediaan area parkir</h2>
+                        <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">Lihat kondisi umum area parkir sebelum datang dan rencanakan perjalananmu dengan lebih nyaman.</p>
+                    </div>
+                    <div id="public-status" class="inline-flex shrink-0 items-center gap-3 rounded-2xl bg-slate-100 px-5 py-4 text-base font-black text-slate-600"><span class="h-3 w-3 rounded-full bg-slate-400"></span>Memuat status...</div>
+                </div>
+                <div class="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:max-w-md">
+                    <div class="rounded-2xl bg-emerald-50 p-4"><span class="block text-xs font-bold uppercase tracking-wider text-emerald-700">Tersedia</span><strong id="public-available" class="mt-1 block text-3xl font-black text-emerald-800">-</strong></div>
+                    <div class="rounded-2xl bg-slate-50 p-4"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Total slot</span><strong id="public-total" class="mt-1 block text-3xl font-black text-slate-800">3</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="fitur" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <div class="rise-in rise-delay-2 max-w-2xl"><span class="text-xs font-black uppercase tracking-[.2em] text-orange-600">Dibuat untuk civitas kampus</span><h2 class="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Fitur yang membantu kegiatanmu</h2><p class="mt-4 leading-7 text-slate-500">Login untuk mendapatkan pengalaman SmartPark yang lebih personal dan terintegrasi.</p></div>
+            <div class="mt-10 grid gap-5 md:grid-cols-3">
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-xl font-black text-orange-700">01</div><h3 class="mt-6 text-lg font-black text-slate-950">Pengingat lokasi parkir</h3><p class="mt-2 text-sm leading-6 text-slate-500">Tandai lokasi parkir kendaraanmu di dashboard agar lebih mudah ditemukan saat pulang kuliah.</p></article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-xl font-black text-emerald-700">02</div><h3 class="mt-6 text-lg font-black text-slate-950">Identitas kendaraan</h3><p class="mt-2 text-sm leading-6 text-slate-500">Gunakan akun pribadi untuk mengelola informasi kendaraan dan identitas parkirmu dengan lebih teratur.</p></article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200 text-xl font-black text-slate-700">03</div><h3 class="mt-6 text-lg font-black text-slate-950">Akses sesuai peran</h3><p class="mt-2 text-sm leading-6 text-slate-500">Mahasiswa mendapat portal personal, sedangkan admin mendapat panel monitoring dan kontrol sistem.</p></article>
+            </div>
+        </section>
+
+        <section class="mx-4 mb-20 overflow-hidden rounded-3xl bg-orange-600 sm:mx-6 lg:mx-auto lg:max-w-7xl"><div class="flex flex-col items-start justify-between gap-7 px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:px-14"><div><h2 class="text-2xl font-black text-white sm:text-3xl">Siap membuat parkir lebih praktis?</h2><p class="mt-2 text-orange-100">Buat akun kampus dan nikmati fitur personal SPARK ITH.</p></div>@if (Route::has('register'))<a href="{{ route('register') }}" class="shrink-0 rounded-xl bg-white px-6 py-3.5 font-black text-orange-700 transition hover:bg-orange-50">Daftar sekarang</a>@endif</div></section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 mt-16 py-6 text-center text-xs text-slate-400 font-medium">
-        &copy; 2026 SmartPark ITH - Institut Teknologi Bacharuddin Jusuf Habibie
-    </footer>
+    <footer class="border-t border-slate-200 bg-white py-7 text-center text-xs font-medium text-slate-400">&copy; {{ date('Y') }} SPARK ITH - Smart Parking Sistem Monitoring Parkir Cerdas</footer>
 
-    <!-- FIREBASE SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const firebaseConfig = {
@@ -161,94 +111,36 @@
                 measurementId: "G-98SRBK4T7D"
             };
 
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
+            const statusEl = document.getElementById('public-status');
+            const availableEl = document.getElementById('public-available');
+            const totalEl = document.getElementById('public-total');
+            const totalSlots = 3;
+
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                firebase.database().ref('smartpark/slots').on('value', (snapshot) => {
+                    const slots = snapshot.val() || {};
+                    const occupied = ['slot_a', 'slot_b', 'slot_c'].filter((key) => String(slots[key]?.status || '').toUpperCase() === 'TERISI').length;
+                    const available = totalSlots - occupied;
+                    availableEl.innerText = available;
+                    totalEl.innerText = totalSlots;
+
+                    if (available === 0) {
+                        statusEl.className = 'inline-flex shrink-0 items-center gap-3 rounded-2xl bg-rose-100 px-5 py-4 text-base font-black text-rose-700';
+                        statusEl.innerHTML = '<span class="h-3 w-3 rounded-full bg-rose-500"></span>Parkir penuh';
+                    } else if (available === 1) {
+                        statusEl.className = 'inline-flex shrink-0 items-center gap-3 rounded-2xl bg-amber-100 px-5 py-4 text-base font-black text-amber-700';
+                        statusEl.innerHTML = '<span class="h-3 w-3 rounded-full bg-amber-500"></span>Hampir penuh';
+                    } else {
+                        statusEl.className = 'inline-flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-100 px-5 py-4 text-base font-black text-emerald-700';
+                        statusEl.innerHTML = '<span class="h-3 w-3 rounded-full bg-emerald-500"></span>Masih tersedia';
+                    }
+                }, () => {
+                    statusEl.innerHTML = '<span class="h-3 w-3 rounded-full bg-slate-400"></span>Status belum tersedia';
+                });
+            } catch (error) {
+                statusEl.innerHTML = '<span class="h-3 w-3 rounded-full bg-slate-400"></span>Status belum tersedia';
             }
-            const database = firebase.database();
-
-            // Dengarkan Perubahan 3 Slot Parkir Secara Real-Time
-            database.ref('smartpark/slots').on('value', (snapshot) => {
-                const data = snapshot.val();
-                if (!data) return;
-
-                let countTerisi = 0;
-
-                // --- SLOT A ---
-                const slotA = data.slot_a || { status: 'KOSONG' };
-                const badgeA = document.getElementById('badge-slot-a');
-                const textA = document.getElementById('text-slot-a');
-                const iconA = document.getElementById('icon-slot-a');
-                if (slotA.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    badgeA.innerText = 'TERISI';
-                    badgeA.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textA.innerText = 'SLOT TERISI';
-                    textA.className = 'font-extrabold text-sm text-rose-600';
-                    iconA.style.opacity = '1';
-                } else {
-                    badgeA.innerText = 'KOSONG';
-                    badgeA.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textA.innerText = 'SIAP DIGUNAKAN';
-                    textA.className = 'font-extrabold text-sm text-emerald-600';
-                    iconA.style.opacity = '0.2';
-                }
-
-                // --- SLOT B ---
-                const slotB = data.slot_b || { status: 'KOSONG' };
-                const badgeB = document.getElementById('badge-slot-b');
-                const textB = document.getElementById('text-slot-b');
-                const iconB = document.getElementById('icon-slot-b');
-                if (slotB.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    badgeB.innerText = 'TERISI';
-                    badgeB.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textB.innerText = 'SLOT TERISI';
-                    textB.className = 'font-extrabold text-sm text-rose-600';
-                    iconB.style.opacity = '1';
-                } else {
-                    badgeB.innerText = 'KOSONG';
-                    badgeB.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textB.innerText = 'SIAP DIGUNAKAN';
-                    textB.className = 'font-extrabold text-sm text-emerald-600';
-                    iconB.style.opacity = '0.2';
-                }
-
-                // --- SLOT C ---
-                const slotC = data.slot_c || { status: 'KOSONG' };
-                const badgeC = document.getElementById('badge-slot-c');
-                const textC = document.getElementById('text-slot-c');
-                const iconC = document.getElementById('icon-slot-c');
-                if (slotC.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    badgeC.innerText = 'TERISI';
-                    badgeC.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textC.innerText = 'SLOT TERISI';
-                    textC.className = 'font-extrabold text-sm text-rose-600';
-                    iconC.style.opacity = '1';
-                } else {
-                    badgeC.innerText = 'KOSONG';
-                    badgeC.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textC.innerText = 'SIAP DIGUNAKAN';
-                    textC.className = 'font-extrabold text-sm text-emerald-600';
-                    iconC.style.opacity = '0.2';
-                }
-
-                // --- KALKULASI RINGKAS ---
-                const totalSlot = 3;
-                const countTersedia = totalSlot - countTerisi;
-
-                document.getElementById('stat-terisi').innerText = countTerisi;
-                document.getElementById('stat-tersedia').innerText = countTersedia;
-
-                const generalStatusEl = document.getElementById('general-status');
-                if (countTersedia === 0) {
-                    generalStatusEl.className = 'inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xl shadow-sm';
-                    generalStatusEl.innerHTML = '<span class="w-3.5 h-3.5 bg-rose-500 rounded-full animate-ping"></span><span>PARKIR PENUH</span>';
-                } else {
-                    generalStatusEl.className = 'inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xl shadow-sm';
-                    generalStatusEl.innerHTML = `<span class="w-3.5 h-3.5 bg-emerald-500 rounded-full animate-ping"></span><span>TERSEDIA (${countTersedia} SLOT)</span>`;
-                }
-            });
         });
     </script>
 </body>

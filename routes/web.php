@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Utama (Welcome / Akses Guest Publik)
@@ -20,6 +21,14 @@ Route::get('/dashboard', function () {
 Route::get('/admin/control', function () {
     return view('admin.control'); 
 })->middleware(['auth', 'verified', 'role:admin'])->name('admin.control');
+
+Route::post('/admin/parking-code', [DashboardController::class, 'parkingCode'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.parking-code');
+
+Route::post('/admin/gate', [DashboardController::class, 'setGate'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.gate');
 
 // Rute Edit Profil User (Laravel Breeze)
 Route::middleware('auth')->group(function () {

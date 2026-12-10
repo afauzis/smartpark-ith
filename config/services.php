@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'webcam_ocr' => [
+        'secret' => env('WEBCAM_OCR_SECRET'),
+    ],
+
 ];
