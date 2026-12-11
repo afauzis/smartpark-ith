@@ -13,24 +13,25 @@
         .rise-in { animation: welcome-rise .65s ease both; }
         .rise-delay-1 { animation-delay: .1s; }
         .rise-delay-2 { animation-delay: .2s; }
+            html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
     </style>
 </head>
 <body class="bg-slate-50 font-sans antialiased text-slate-800">
     <nav class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="flex items-center gap-3" aria-label="SPARK ITH beranda">
                 <img src="{{ asset('images/Logo-SPARK.png') }}" alt="Logo SPARK ITH" class="h-11 w-11 object-contain">
-                <div><div class="text-lg font-black leading-tight text-slate-950">SPARK ITH</div><div class="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Smart Parking</div></div>
+                <div class="hidden sm:block"><div class="text-lg font-black leading-tight text-slate-950">SPARK ITH</div><div class="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Smart Parking</div></div>
             </a>
             <div class="flex items-center gap-3">
                 @if (Route::has('login'))
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-orange-700">Buka Dashboard</a>
+                        <a href="{{ url('/dashboard') }}" class="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-orange-700 sm:px-4 sm:py-2.5 sm:text-sm">Buka Dashboard</a>
                     @else
-                        <a href="{{ route('login') }}" class="px-2 py-2 text-sm font-bold text-slate-600 transition hover:text-orange-600">Masuk</a>
+                        <a href="{{ route('login') }}" class="px-1.5 py-2 text-xs font-bold text-slate-600 transition hover:text-orange-600 sm:px-2 sm:text-sm">Masuk</a>
                         @if (Route::has('register'))
-                            <a href="{{ route('register') }}" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800">Daftar Akun</a>
+                            <a href="{{ route('register') }}" class="rounded-xl bg-slate-950 px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-800 sm:px-4 sm:py-2.5 sm:text-sm">Daftar Akun</a>
                         @endif
                     @endauth
                 @endif
@@ -42,18 +43,18 @@
         <section class="relative overflow-hidden bg-slate-950">
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-500/20 blur-3xl"></div>
             <div class="absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-amber-400/10 blur-3xl"></div>
-            <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-28">
+            <div class="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:px-8 lg:py-32">
                 <div class="rise-in">
                     <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-orange-200"><span class="h-2 w-2 rounded-full bg-orange-400"></span>Sistem parkir kampus</span>
-                    <h1 class="max-w-3xl text-4xl font-black leading-tight text-white sm:text-6xl">Parkir lebih tertata, aktivitas kampus lebih lancar.</h1>
-                    <p class="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">SPARK ITH membantu mahasiswa dan civitas kampus mengelola pengalaman parkir dengan lebih praktis, aman, dan terhubung.</p>
-                    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <h1 class="max-w-3xl text-3xl font-black leading-tight text-white sm:text-5xl lg:text-[4.25rem]">Parkir lebih tertata, aktivitas kampus lebih lancar.</h1>
+                    <p class="mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">SPARK ITH membantu mahasiswa dan civitas kampus mengelola pengalaman parkir dengan lebih praktis, aman, dan terhubung.</p>
+                    <div class="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
                         @if (Route::has('register'))<a href="{{ route('register') }}" class="rounded-xl bg-orange-500 px-6 py-3.5 text-center font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">Mulai gunakan SPARK</a>@endif
                         <a href="#fitur" class="rounded-xl border border-slate-700 px-6 py-3.5 text-center font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">Lihat fitur</a>
                     </div>
                 </div>
-                <div class="rise-in rise-delay-1 rounded-3xl border border-white/10 bg-white/[.07] p-5 shadow-2xl backdrop-blur">
-                    <div class="rounded-2xl bg-white p-6">
+                <div class="rise-in rise-delay-1 rounded-3xl border border-white/10 bg-white/[.07] p-3 shadow-2xl backdrop-blur sm:p-5 lg:p-6">
+                    <div class="rounded-2xl bg-white p-4 sm:p-6 lg:p-7">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-5"><div><p class="text-xs font-bold uppercase tracking-wider text-orange-600">Portal mahasiswa</p><h2 class="mt-1 text-xl font-black text-slate-950">Semua kebutuhan parkir</h2></div><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 text-xl">P</div></div>
                         <div class="space-y-3 pt-5">
                             <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 font-black text-emerald-700">✓</div><div><p class="text-sm font-bold text-slate-800">Tandai lokasi kendaraan</p><p class="text-xs text-slate-500">Tidak lupa parkir di mana</p></div></div>
@@ -65,15 +66,15 @@
             </div>
         </section>
 
-        <section class="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+        <section class="relative z-10 mx-auto -mt-5 max-w-7xl px-4 sm:-mt-8 sm:px-6 lg:px-8">
+            <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-8 lg:p-10">
                 <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     <div>
                         <span class="text-xs font-black uppercase tracking-[.2em] text-orange-600">Informasi publik</span>
                         <h2 class="mt-2 text-2xl font-black text-slate-950">Ketersediaan area parkir</h2>
                         <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">Lihat kondisi umum area parkir sebelum datang dan rencanakan perjalananmu dengan lebih nyaman.</p>
                     </div>
-                    <div id="public-status" class="inline-flex shrink-0 items-center gap-3 rounded-2xl bg-slate-100 px-5 py-4 text-base font-black text-slate-600"><span class="h-3 w-3 rounded-full bg-slate-400"></span>Memuat status...</div>
+                    <div id="public-status" class="inline-flex self-start items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 text-sm font-black text-slate-600 md:self-auto md:px-5 md:py-4 md:text-base"><span class="h-3 w-3 rounded-full bg-slate-400"></span>Memuat status...</div>
                 </div>
                 <div class="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:max-w-md">
                     <div class="rounded-2xl bg-emerald-50 p-4"><span class="block text-xs font-bold uppercase tracking-wider text-emerald-700">Tersedia</span><strong id="public-available" class="mt-1 block text-3xl font-black text-emerald-800">-</strong></div>
@@ -82,12 +83,12 @@
             </div>
         </section>
 
-        <section id="fitur" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <section id="fitur" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div class="rise-in rise-delay-2 max-w-2xl"><span class="text-xs font-black uppercase tracking-[.2em] text-orange-600">Dibuat untuk civitas kampus</span><h2 class="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Fitur yang membantu kegiatanmu</h2><p class="mt-4 leading-7 text-slate-500">Login untuk mendapatkan pengalaman SmartPark yang lebih personal dan terintegrasi.</p></div>
-            <div class="mt-10 grid gap-5 md:grid-cols-3">
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-xl font-black text-orange-700">01</div><h3 class="mt-6 text-lg font-black text-slate-950">Pengingat lokasi parkir</h3><p class="mt-2 text-sm leading-6 text-slate-500">Tandai lokasi parkir kendaraanmu di dashboard agar lebih mudah ditemukan saat pulang kuliah.</p></article>
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-xl font-black text-emerald-700">02</div><h3 class="mt-6 text-lg font-black text-slate-950">Identitas kendaraan</h3><p class="mt-2 text-sm leading-6 text-slate-500">Gunakan akun pribadi untuk mengelola informasi kendaraan dan identitas parkirmu dengan lebih teratur.</p></article>
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200 text-xl font-black text-slate-700">03</div><h3 class="mt-6 text-lg font-black text-slate-950">Akses sesuai peran</h3><p class="mt-2 text-sm leading-6 text-slate-500">Mahasiswa mendapat portal personal, sedangkan admin mendapat panel monitoring dan kontrol sistem.</p></article>
+            <div class="mt-8 grid gap-4 md:mt-10 md:grid-cols-3 md:gap-5">
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg md:min-h-[220px] md:p-6"><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 text-lg font-black text-orange-700">01</div><h3 class="mt-5 text-lg font-black text-slate-950">Pengingat lokasi parkir</h3><p class="mt-2 text-sm leading-6 text-slate-500">Tandai lokasi parkir kendaraanmu di dashboard agar lebih mudah ditemukan saat pulang kuliah.</p></article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg md:min-h-[220px] md:p-6"><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-lg font-black text-emerald-700">02</div><h3 class="mt-5 text-lg font-black text-slate-950">Identitas kendaraan</h3><p class="mt-2 text-sm leading-6 text-slate-500">Gunakan akun pribadi untuk mengelola informasi kendaraan dan identitas parkirmu dengan lebih teratur.</p></article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg md:min-h-[220px] md:p-6"><div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-200 text-lg font-black text-slate-700">03</div><h3 class="mt-5 text-lg font-black text-slate-950">Akses sesuai peran</h3><p class="mt-2 text-sm leading-6 text-slate-500">Mahasiswa mendapat portal personal, sedangkan admin mendapat panel monitoring dan kontrol sistem.</p></article>
             </div>
         </section>
 

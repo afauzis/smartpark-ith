@@ -1,4 +1,9 @@
 <x-guest-layout>
+    <div class="mb-7">
+        <span class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-[11px] font-black uppercase tracking-[.18em] text-orange-700">SPARK ITH</span>
+        <h1 class="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Buat akun baru</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Daftar untuk mengakses fitur parkir yang lebih personal.</p>
+    </div>
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -39,12 +44,12 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-orange-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500" href="{{ route('login') }}">
+        <div class="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <a class="rounded-md text-sm font-semibold text-slate-500 underline-offset-4 transition hover:text-orange-700 hover:underline focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="ms-4">
+            <x-primary-button class="w-full justify-center sm:w-auto">
                 {{ __('Register') }}
             </x-primary-button>
         </div>

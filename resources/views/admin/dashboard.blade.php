@@ -8,11 +8,11 @@
         </h2>
     </x-slot>
 
-    <div class="py-10 bg-slate-50 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 dashboard-shell">
+    <div class="py-5 md:py-10 bg-slate-50 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 md:space-y-8 dashboard-shell">
 
             <!-- BANNER STATUS UTAMA -->
-            <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="bg-white rounded-3xl p-5 md:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-5 md:gap-6">
                 <div>
                     <span class="inline-block px-3 py-1 bg-orange-50 text-orange-700 font-bold text-xs rounded-full uppercase tracking-wider mb-2">
                         Panel Kontrol Admin
@@ -27,14 +27,15 @@
             </div>
 
             <!-- NAVIGASI ADMIN -->
-            <div class="sticky top-16 z-30 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-sm backdrop-blur" role="tablist" aria-label="Navigasi admin">
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="admin-tab-monitoring" onclick="switchAdminTab('monitoring')" class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white transition" role="tab" aria-selected="true">Monitoring</button>
-                    <button id="admin-tab-audit" onclick="switchAdminTab('audit')" class="rounded-xl px-4 py-3 text-sm font-bold text-slate-500 transition hover:bg-slate-100" role="tab" aria-selected="false">Audit Aktivitas</button>
+            <div class="sticky top-16 z-30 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur sm:p-2" role="tablist" aria-label="Navigasi admin">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <button id="admin-tab-overview" onclick="switchAdminTab('overview')" class="min-h-[44px] rounded-xl bg-slate-950 px-2 py-2.5 text-xs font-black text-white transition sm:px-4 sm:py-3 sm:text-sm" role="tab" aria-selected="true">Ringkasan</button>
+                    <button id="admin-tab-slots" onclick="switchAdminTab('slots')" class="min-h-[44px] rounded-xl px-2 py-2.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100 sm:px-4 sm:py-3 sm:text-sm" role="tab" aria-selected="false">Slot & Kendaraan</button>
+                    <button id="admin-tab-audit" onclick="switchAdminTab('audit')" class="min-h-[44px] rounded-xl px-2 py-2.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100 sm:px-4 sm:py-3 sm:text-sm" role="tab" aria-selected="false">Audit</button>
                 </div>
             </div>
 
-            <div id="monitoring-panel" class="space-y-5" role="tabpanel">
+            <div id="overview-panel" class="space-y-5" role="tabpanel">
             <!-- STATISTIK RINGKAS (SLOT TERSEDIA VS TERISI) -->
             <div class="grid grid-cols-2 gap-3 md:gap-6">
                 <div class="p-4 md:p-6 bg-emerald-50/80 border border-emerald-200/60 rounded-2xl flex justify-between items-center">
@@ -64,8 +65,36 @@
                 <span id="admin-notification-count" class="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs font-black text-slate-500">0</span>
             </div>
 
+            <!-- KESEHATAN SISTEM -->
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-500">Status Gerbang</span>
+                        <span id="gate-health-dot" class="h-3 w-3 rounded-full bg-slate-300"></span>
+                    </div>
+                    <div id="gate-health-status" class="mt-3 text-2xl font-black text-slate-800">MEMUAT...</div>
+                    <p id="gate-health-detail" class="mt-1 text-xs font-semibold text-slate-500">Menunggu data gerbang</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-500">Koneksi ESP32</span>
+                        <span id="esp-health-dot" class="h-3 w-3 rounded-full bg-slate-300"></span>
+                    </div>
+                    <div id="esp-health-status" class="mt-3 text-2xl font-black text-slate-800">MEMUAT...</div>
+                    <p id="esp-health-detail" class="mt-1 text-xs font-semibold text-slate-500">Menunggu heartbeat</p>
+                </div>
+                <div id="system-alert-card" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-500">Peringatan Sistem</span>
+                    <div id="system-alert" class="mt-3 text-sm font-bold text-slate-700">Tidak ada peringatan.</div>
+                    <p id="system-alert-time" class="mt-2 text-xs font-semibold text-slate-400">Pemantauan aktif</p>
+                </div>
+            </div>
+
+            </div>
+
+            <div id="slots-panel" class="hidden space-y-5" role="tabpanel">
             <!-- FITUR PENCARIAN PLAT / KODE UNIK -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm search-panel">
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm search-panel md:p-6">
                 <label for="search-plat" class="block text-sm font-bold text-slate-700 mb-2">Cari berdasarkan plat nomor atau kode unik</label>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <input type="search" id="search-plat" placeholder="Contoh: DD 1234 AB atau PK-A1B2C3" autocomplete="off" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 uppercase font-bold text-slate-800">
@@ -79,14 +108,14 @@
             <!-- CARDS TELEMETRI 3 SLOT PARKIR -->
             <div>
                 <h3 class="text-lg font-bold text-slate-800 mb-4">Detail Telemetri Per Slot</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-3 gap-2 sm:gap-6">
                     <!-- SLOT A -->
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xl font-black text-slate-800">SLOT A</span>
-                            <span id="badge-slot-a" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
+                    <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm sm:rounded-2xl sm:p-4 md:p-6">
+                        <div class="mb-3 flex flex-col items-start gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
+                            <span class="text-sm font-black text-slate-800 sm:text-xl">SLOT A</span>
+                            <span id="badge-slot-a" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
                         </div>
-                        <div class="space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="space-y-1 rounded-lg border border-slate-100 bg-slate-50 p-2 text-[9px] sm:space-y-2 sm:rounded-xl sm:p-4 sm:text-sm">
                             <div class="flex justify-between">
                                 <span class="text-slate-500 font-medium">Kode Unik:</span>
                                 <b id="kode-unik-slot-a" class="text-slate-900 font-bold uppercase">-</b>
@@ -103,12 +132,12 @@
                     </div>
 
                     <!-- SLOT B -->
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xl font-black text-slate-800">SLOT B</span>
-                            <span id="badge-slot-b" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
+                    <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm sm:rounded-2xl sm:p-4 md:p-6">
+                        <div class="mb-3 flex flex-col items-start gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
+                            <span class="text-sm font-black text-slate-800 sm:text-xl">SLOT B</span>
+                            <span id="badge-slot-b" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
                         </div>
-                        <div class="space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="space-y-1 rounded-lg border border-slate-100 bg-slate-50 p-2 text-[9px] sm:space-y-2 sm:rounded-xl sm:p-4 sm:text-sm">
                             <div class="flex justify-between">
                                 <span class="text-slate-500 font-medium">Kode Unik:</span>
                                 <b id="kode-unik-slot-b" class="text-slate-900 font-bold uppercase">-</b>
@@ -125,12 +154,12 @@
                     </div>
 
                     <!-- SLOT C -->
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xl font-black text-slate-800">SLOT C</span>
-                            <span id="badge-slot-c" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600">MENUNGGU</span>
+                    <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm sm:rounded-2xl sm:p-4 md:p-6">
+                        <div class="mb-3 flex flex-col items-start gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
+                            <span class="text-sm font-black text-slate-800 sm:text-xl">SLOT C</span>
+                            <span id="badge-slot-c" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
                         </div>
-                        <div class="space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div class="space-y-1 rounded-lg border border-slate-100 bg-slate-50 p-2 text-[9px] sm:space-y-2 sm:rounded-xl sm:p-4 sm:text-sm">
                             <div class="flex justify-between">
                                 <span class="text-slate-500 font-medium">Kode Unik:</span>
                                 <b id="kode-unik-slot-c" class="text-slate-900 font-bold uppercase">-</b>
@@ -165,11 +194,13 @@
 
     <script>
         let database;
+        let lastHeartbeatAt = 0;
+        let gateOpenedAt = null;
 
         document.addEventListener('DOMContentLoaded', function () {
             setProfessionalStatusIcons();
             renderAdminActivity();
-            switchAdminTab('monitoring');
+            switchAdminTab('overview');
             setInterval(refreshSlotDurations, 60000);
             const firebaseConfig = {
                 apiKey: "AIzaSyAVhAhvBvqthnuA6Wxk2pbdHUPkcisRJXs",
@@ -186,6 +217,21 @@
                 firebase.initializeApp(firebaseConfig);
             }
             database = firebase.database();
+
+            database.ref('smartpark/gate').on('value', (snapshot) => {
+                const gateStatus = String(snapshot.val() || 'CLOSE').toUpperCase();
+                gateOpenedAt = gateStatus === 'OPEN' ? (gateOpenedAt || Date.now()) : null;
+                updateGateHealth(gateStatus);
+                refreshSystemHealth();
+            });
+
+            database.ref('esp32_heartbeat').on('value', () => {
+                lastHeartbeatAt = Date.now();
+                refreshSystemHealth();
+            });
+
+            setInterval(refreshSystemHealth, 5000);
+            refreshSystemHealth();
 
             document.getElementById('search-plat').addEventListener('keydown', (event) => {
                 if (event.key === 'Enter') cariPlatNomor();
@@ -204,7 +250,7 @@
                 trackSlotStatus('A', slotA.status);
                 const badgeA = document.getElementById('badge-slot-a');
                 document.getElementById('kode-unik-slot-a').innerText = slotA.kode_unik || '-';
-                document.getElementById('plat-slot-a').innerText = slotA.plat_nomor || slotA.nomor_plat || slotA.plate || '-';
+                document.getElementById('plat-slot-a').innerText = slotA.plat || slotA.plat_nomor || slotA.nomor_plat || slotA.plate || '-';
                 if (slotA.status.toUpperCase() === 'TERISI') {
                     countTerisi++;
                     badgeA.innerText = 'TERISI';
@@ -220,7 +266,7 @@
                 trackSlotStatus('B', slotB.status);
                 const badgeB = document.getElementById('badge-slot-b');
                 document.getElementById('kode-unik-slot-b').innerText = slotB.kode_unik || '-';
-                document.getElementById('plat-slot-b').innerText = slotB.plat_nomor || slotB.nomor_plat || slotB.plate || '-';
+                document.getElementById('plat-slot-b').innerText = slotB.plat || slotB.plat_nomor || slotB.nomor_plat || slotB.plate || '-';
                 if (slotB.status.toUpperCase() === 'TERISI') {
                     countTerisi++;
                     badgeB.innerText = 'TERISI';
@@ -236,7 +282,7 @@
                 trackSlotStatus('C', slotC.status);
                 const badgeC = document.getElementById('badge-slot-c');
                 document.getElementById('kode-unik-slot-c').innerText = slotC.kode_unik || '-';
-                document.getElementById('plat-slot-c').innerText = slotC.plat_nomor || slotC.nomor_plat || slotC.plate || '-';
+                document.getElementById('plat-slot-c').innerText = slotC.plat || slotC.plat_nomor || slotC.nomor_plat || slotC.plate || '-';
                 if (slotC.status.toUpperCase() === 'TERISI') {
                     countTerisi++;
                     badgeC.innerText = 'TERISI';
@@ -265,6 +311,67 @@
                 }
             });
         });
+
+        function updateGateHealth(status) {
+            const statusEl = document.getElementById('gate-health-status');
+            const detailEl = document.getElementById('gate-health-detail');
+            const dotEl = document.getElementById('gate-health-dot');
+            if (!statusEl || !detailEl || !dotEl) return;
+
+            const isOpen = status === 'OPEN';
+            statusEl.innerText = isOpen ? 'TERBUKA' : 'TERTUTUP';
+            statusEl.className = `mt-3 text-2xl font-black ${isOpen ? 'text-emerald-600' : 'text-slate-800'}`;
+            dotEl.className = `h-3 w-3 rounded-full ${isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`;
+            detailEl.innerText = isOpen ? 'Perintah terakhir: OPEN' : 'Perintah terakhir: CLOSE';
+        }
+
+        function refreshSystemHealth() {
+            const now = Date.now();
+            const espOnline = lastHeartbeatAt > 0 && now - lastHeartbeatAt <= 10000;
+            const espStatusEl = document.getElementById('esp-health-status');
+            const espDetailEl = document.getElementById('esp-health-detail');
+            const espDotEl = document.getElementById('esp-health-dot');
+            const gateDetailEl = document.getElementById('gate-health-detail');
+            const alerts = [];
+
+            if (espStatusEl && espDetailEl && espDotEl) {
+                espStatusEl.innerText = espOnline ? 'ONLINE' : 'OFFLINE';
+                espStatusEl.className = `mt-3 text-2xl font-black ${espOnline ? 'text-emerald-600' : 'text-rose-600'}`;
+                espDotEl.className = `h-3 w-3 rounded-full ${espOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`;
+                espDetailEl.innerText = espOnline
+                    ? `Heartbeat ${formatElapsed(now - lastHeartbeatAt)} yang lalu`
+                    : lastHeartbeatAt > 0 ? `Heartbeat terakhir ${formatElapsed(now - lastHeartbeatAt)} yang lalu` : 'Belum menerima heartbeat';
+            }
+
+            if (!espOnline) alerts.push('ESP32 tidak mengirim heartbeat.');
+            if (gateOpenedAt) {
+                const openDuration = now - gateOpenedAt;
+                if (gateDetailEl) gateDetailEl.innerText = `Terbuka selama ${formatElapsed(openDuration)}`;
+                if (openDuration > 5 * 60 * 1000) alerts.push('Gerbang terbuka lebih dari 5 menit.');
+            }
+
+            updateSystemAlert(alerts);
+        }
+
+        function formatElapsed(milliseconds) {
+            const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+            if (seconds < 60) return `${seconds} detik`;
+            const minutes = Math.floor(seconds / 60);
+            return minutes < 60 ? `${minutes} menit` : `${Math.floor(minutes / 60)}j ${minutes % 60}m`;
+        }
+
+        function updateSystemAlert(alerts) {
+            const card = document.getElementById('system-alert-card');
+            const alertEl = document.getElementById('system-alert');
+            const timeEl = document.getElementById('system-alert-time');
+            if (!card || !alertEl || !timeEl) return;
+
+            const hasAlert = alerts.length > 0;
+            card.className = `rounded-2xl border p-5 shadow-sm ${hasAlert ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50'}`;
+            alertEl.className = `mt-3 text-sm font-bold ${hasAlert ? 'text-rose-800' : 'text-emerald-800'}`;
+            alertEl.innerText = hasAlert ? alerts.join(' ') : 'Tidak ada peringatan.';
+            timeEl.innerText = hasAlert ? 'Perlu diperiksa oleh admin' : 'Semua sistem terpantau normal';
+        }
 
         function setProfessionalStatusIcons() {
             const icons = document.querySelectorAll('.dashboard-shell .w-12.h-12');
@@ -350,17 +457,21 @@
         }
 
         function switchAdminTab(tab) {
-            const monitoring = document.getElementById('monitoring-panel');
-            const audit = document.getElementById('audit-panel');
-            const monitoringButton = document.getElementById('admin-tab-monitoring');
-            const auditButton = document.getElementById('admin-tab-audit');
-            const isMonitoring = tab === 'monitoring';
+            const panels = {
+                overview: document.getElementById('overview-panel'),
+                slots: document.getElementById('slots-panel'),
+                audit: document.getElementById('audit-panel'),
+            };
+            const buttons = {
+                overview: document.getElementById('admin-tab-overview'),
+                slots: document.getElementById('admin-tab-slots'),
+                audit: document.getElementById('admin-tab-audit'),
+            };
 
-            monitoring?.classList.toggle('hidden', !isMonitoring);
-            audit?.classList.toggle('hidden', isMonitoring);
-            [monitoringButton, auditButton].forEach((button, index) => {
+            Object.entries(panels).forEach(([name, panel]) => panel?.classList.toggle('hidden', name !== tab));
+            Object.entries(buttons).forEach(([name, button]) => {
                 if (!button) return;
-                const active = index === (isMonitoring ? 0 : 1);
+                const active = name === tab;
                 button.classList.toggle('bg-slate-950', active);
                 button.classList.toggle('text-white', active);
                 button.classList.toggle('font-black', active);
@@ -383,7 +494,7 @@
 
             const normalize = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
             const findSlot = (slots, query) => Object.entries(slots || {}).find(([slotKey, slotData]) => {
-                const values = [slotData.kode_unik, slotData.plat_nomor, slotData.nomor_plat, slotData.plate];
+                const values = [slotData.kode_unik, slotData.plat, slotData.plat_nomor, slotData.nomor_plat, slotData.plate];
                 return values.some(value => normalize(value) === normalize(query));
             });
 

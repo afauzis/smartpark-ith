@@ -1,8 +1,8 @@
 <x-guest-layout>
-    <div class="mb-6">
-        <p class="text-xs font-black uppercase tracking-[.2em] text-orange-600">SPARK ITH</p>
-        <h1 class="mt-1 text-2xl font-black tracking-tight text-slate-900">Selamat datang kembali</h1>
-        <p class="mt-1 text-sm text-slate-500">Masuk untuk memantau parkir secara real-time.</p>
+    <div class="mb-7">
+        <span class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-[11px] font-black uppercase tracking-[.18em] text-orange-700">SPARK ITH</span>
+        <h1 class="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Selamat datang kembali</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Masuk untuk memantau parkir secara real-time.</p>
     </div>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -37,16 +37,22 @@
             </label>
         </div>
 
-        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
+        <div class="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-orange-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500" href="{{ route('password.request') }}">
+                <a class="rounded-md text-sm font-semibold text-slate-500 underline-offset-4 transition hover:text-orange-700 hover:underline focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
 
-            <button type="submit" aria-label="Masuk" style="background-color:#ea580c;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;min-height:48px;" class="w-full sm:w-auto gap-2 px-7 py-3 border border-transparent rounded-xl font-bold text-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 shadow-lg shadow-orange-500/20 hover:-translate-y-0.5 transition-all">
+            <button type="submit" aria-label="Masuk" style="background-color:#ea580c;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;min-height:48px;" class="w-full gap-2 rounded-xl border border-transparent px-7 py-3 text-sm font-bold shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 sm:w-auto">
                 <span class="mr-2">→</span>{{ __('Masuk') }}
             </button>
         </div>
+        @if (Route::has('register'))
+            <p class="mt-7 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="font-bold text-orange-600 underline-offset-4 transition hover:text-orange-700 hover:underline">Daftar sekarang</a>
+            </p>
+        @endif
     </form>
 </x-guest-layout>

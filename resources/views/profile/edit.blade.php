@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="min-h-screen bg-slate-50 py-8 md:py-10">
-        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8 md:space-y-6">
             <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-6 text-white shadow-sm md:p-8">
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center gap-4">
@@ -17,6 +17,7 @@
                 </div>
             </div>
 
+            <div class="grid gap-5 lg:grid-cols-2">
             <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
                 <div class="max-w-2xl">
                     @include('profile.partials.update-profile-information-form')
@@ -27,6 +28,7 @@
                 <div class="max-w-2xl">
                     @include('profile.partials.update-password-form')
                 </div>
+            </div>
             </div>
 
             <div class="rounded-3xl border border-rose-200 bg-white p-5 shadow-sm md:p-8">
