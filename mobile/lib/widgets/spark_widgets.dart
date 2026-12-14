@@ -799,12 +799,20 @@ class _MaketBayTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 showSensorDetails
-                    ? (slot.jarak != null ? slot.jarakLabel : 'Siap pakai')
+                    ? (slot.jarak != null
+                          ? 'HC ${slot.jarakLabel}'
+                          : 'HC - cm')
                     : (occupied ? 'Slot Terisi' : 'Siap digunakan'),
-                style: const TextStyle(
-                  color: SparkColors.slate400,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: showSensorDetails && slot.isWithinUltrasonicZone
+                      ? SparkColors.roseBright
+                      : SparkColors.slate400,
                   fontSize: 9.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: showSensorDetails && slot.isWithinUltrasonicZone
+                      ? FontWeight.w900
+                      : FontWeight.w600,
                 ),
               ),
             ],
@@ -819,6 +827,7 @@ class SlotTelemetryCard extends StatelessWidget {
   final ParkingSlotData slot;
   final bool showAdminSensors;
   final bool isBookmarked;
+  final int? fallbackLdrValue;
   final VoidCallback? onBookmark;
 
   const SlotTelemetryCard({
@@ -826,6 +835,7 @@ class SlotTelemetryCard extends StatelessWidget {
     required this.slot,
     this.showAdminSensors = false,
     this.isBookmarked = false,
+    this.fallbackLdrValue,
     this.onBookmark,
   });
 
@@ -836,9 +846,14 @@ class SlotTelemetryCard extends StatelessWidget {
     final accent = occupied ? SparkColors.rose : SparkColors.emerald;
     final softBg = occupied ? SparkColors.roseSoft : SparkColors.emeraldSoft;
 
-    final distanceProgress = slot.jarak == null
+    final distanceProgress = slot.hcProximityRatio;
+    final effectiveLdr = slot.ldr ?? fallbackLdrValue;
+    final effectiveLdrLabel = effectiveLdr != null
+        ? '$effectiveLdr / ${SparkHardwareSpec.ldrAdcMax}'
+        : '-';
+    final effectiveLdrRatio = effectiveLdr == null
         ? 0.0
-        : (1.0 - (slot.jarak! / 20.0)).clamp(0.05, 1.0);
+        : (effectiveLdr / SparkHardwareSpec.ldrAdcMax).clamp(0.0, 1.0);
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -988,12 +1003,12 @@ class SlotTelemetryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _kvRow('Sensor LDR (12-bit ADC)', slot.ldrLabel, mono: true),
+                    _kvRow('Sensor LDR (12-bit ADC)', effectiveLdrLabel, mono: true),
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
-                        value: slot.ldrRatio,
+                        value: effectiveLdrRatio,
                         minHeight: 6,
                         backgroundColor: isDark
                             ? SparkColors.slate800
@@ -1077,6 +1092,7 @@ Future<void> showSlotInspectionSheet(
   required bool isAdmin,
   required bool isLoggedIn,
   required bool isBookmarked,
+  int? fallbackLdrValue,
   VoidCallback? onSaveSlot,
 }) async {
   await showModalBottomSheet<void>(
@@ -1093,6 +1109,7 @@ Future<void> showSlotInspectionSheet(
               slot: slot,
               showAdminSensors: isAdmin,
               isBookmarked: isBookmarked,
+              fallbackLdrValue: fallbackLdrValue,
               onBookmark: (isLoggedIn && !isAdmin && onSaveSlot != null)
                   ? () {
                       Navigator.pop(ctx);

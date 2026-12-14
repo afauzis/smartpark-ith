@@ -41,6 +41,9 @@ class _AdminTelemetryAndSearchTabState
   @override
   Widget build(BuildContext context) {
     final snap = widget.controller.snapshot;
+    final snapshotLdrActiveCount = snap.slots
+        .where((s) => snap.ldrValueForSlot(s) != null)
+        .length;
 
     return RefreshIndicator(
       onRefresh: widget.controller.refreshRealtimeViaRest,
@@ -159,13 +162,50 @@ class _AdminTelemetryAndSearchTabState
               const SizedBox(width: 10),
               Expanded(
                 child: _HealthMiniCard(
+                  label: 'SENSOR HC-SR04',
+                  value: snap.hasHcReadings
+                      ? '${snap.hcReadingCount}/3 AKTIF'
+                      : 'MENUNGGU',
+                  detail: snap.hasHcReadings
+                      ? snap.hcSummaryLabel
+                      : 'Belum ada data jarak',
+                  icon: Icons.sensors_rounded,
+                  active: snap.hasHcReadings,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _HealthMiniCard(
                   label: '3 SENSOR LDR',
-                  value: 'PIN 34/35/32',
+                  value: snapshotLdrActiveCount > 0
+                      ? '$snapshotLdrActiveCount AKTIF'
+                      : 'MENUNGGU',
                   detail: snap.slots
-                      .map((s) => '${s.upperKey}:${s.ldr ?? "-"}')
+                      .map(
+                        (s) =>
+                            '${s.upperKey}:${snap.ldrValueForSlot(s) ?? "-"}',
+                      )
                       .join(' · '),
                   icon: Icons.wb_iridescent_outlined,
-                  active: true,
+                  active: snapshotLdrActiveCount > 0,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _HealthMiniCard(
+                  label: 'ANTREAN OCR',
+                  value: snap.waitingQueue.isNotEmpty
+                      ? '${snap.waitingQueue.length} MENUNGGU'
+                      : '0 ANTRE',
+                  detail: snap.waitingQueue.isNotEmpty
+                      ? 'Terdepan: ${snap.waitingQueue.first.plat}'
+                      : '${snap.queueEntries.length} histori OCR',
+                  icon: Icons.document_scanner_outlined,
+                  active: snap.waitingQueue.isNotEmpty,
                 ),
               ),
             ],
@@ -195,28 +235,52 @@ class _AdminTelemetryAndSearchTabState
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(11),
                         ),
-                        child: Row(
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: snap.slots[i].isOccupied
-                                    ? SparkColors.roseBright
-                                    : SparkColors.emeraldBright,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: snap.slots[i].isOccupied
+                                        ? SparkColors.roseBright
+                                        : SparkColors.emeraldBright,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  snap.slots[i].label,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: selectedSlotIdx == i
+                                        ? Colors.white
+                                        : SparkColors.slate500,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(height: 2),
                             Text(
-                              snap.slots[i].label,
+                              snap.slots[i].jarakLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w900,
-                                color: selectedSlotIdx == i
-                                    ? Colors.white
-                                    : SparkColors.slate500,
+                                fontFamily: 'monospace',
+                                fontSize: 9.5,
+                                fontWeight:
+                                    snap.slots[i].isWithinUltrasonicZone
+                                    ? FontWeight.w900
+                                    : FontWeight.w600,
+                                color: snap.slots[i].isWithinUltrasonicZone
+                                    ? SparkColors.roseBright
+                                    : (selectedSlotIdx == i
+                                          ? Colors.white70
+                                          : SparkColors.slate500),
                               ),
                             ),
                           ],
@@ -231,6 +295,7 @@ class _AdminTelemetryAndSearchTabState
           SlotTelemetryCard(
             slot: snap.slots[selectedSlotIdx.clamp(0, snap.slots.length - 1)],
             showAdminSensors: true,
+            fallbackLdrValue: snap.ambientLdrValue,
           ),
         ],
       ),

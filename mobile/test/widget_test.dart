@@ -74,6 +74,40 @@ void main() {
     expect(snapshot.waitingQueue.first.plat, 'DD1234AB');
   });
 
+  test('HC-SR04 monitoring summary and global LDR fallback are parsed', () {
+    final snapshot = SparkLiveSnapshot.fromRootMap({
+      'smartpark': {
+        'slots': {
+          'slot_a': {'jarak': 3.2, 'ldr': 950, 'status': 'KOSONG'},
+          'slot_b': {'jarak': 13.8, 'status': 'KOSONG'},
+          'slot_c': {'status': 'KOSONG'},
+        },
+        'sensors': {
+          'ldr': {'value': 1180, 'dark': true},
+        },
+      },
+    });
+
+    expect(snapshot.hcReadingCount, 2);
+    expect(snapshot.hasHcReadings, isTrue);
+    expect(snapshot.hasHcDetection, isTrue);
+    expect(snapshot.hcSummaryLabel, 'A:3.2 · B:13.8 · C:-');
+    expect(snapshot.ambientLdrValue, 1180);
+    expect(snapshot.ambientLdrDark, isTrue);
+    expect(snapshot.hasAnyLdrReading, isTrue);
+    expect(snapshot.ldrValueForSlot(snapshot.slotByKey('a')), 950);
+    expect(snapshot.ldrValueForSlot(snapshot.slotByKey('b')), 1180);
+
+    final slotA = snapshot.slotByKey('a');
+    final slotB = snapshot.slotByKey('b');
+    final slotC = snapshot.slotByKey('c');
+    expect(slotA.hcStatusLabel, 'TERDETEKSI');
+    expect(slotB.hcStatusLabel, 'AMAN');
+    expect(slotC.hcStatusLabel, 'BELUM ADA DATA');
+    expect(slotA.hcProximityRatio, greaterThan(0.8));
+    expect(slotC.hcProximityRatio, 0);
+  });
+
   testWidgets('Public view shows general availability only without slot sensors', (
     WidgetTester tester,
   ) async {

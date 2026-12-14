@@ -71,6 +71,18 @@ class ParkingSlotData {
   bool get hasPlate => plat != '-' && plat.isNotEmpty;
   bool get hasUniqueCode => kodeUnik != '-' && kodeUnik.isNotEmpty;
 
+  /// Proximity 0..1 untuk visual bar HC-SR04 (20 cm dianggap jarak jauh).
+  double get hcProximityRatio {
+    final d = jarak;
+    if (d == null) return 0;
+    return (1.0 - (d / 20.0)).clamp(0.05, 1.0);
+  }
+
+  String get hcStatusLabel {
+    if (jarak == null) return 'BELUM ADA DATA';
+    return isWithinUltrasonicZone ? 'TERDETEKSI' : 'AMAN';
+  }
+
   String get jarakLabel =>
       jarak != null ? '${jarak!.toStringAsFixed(1)} cm' : '- cm';
 
@@ -207,6 +219,8 @@ class SparkLiveSnapshot {
   final DateTime? lastSyncedAt;
   final bool isConnected;
   final bool isSimulated;
+  final int? ambientLdrValue;
+  final bool ambientLdrDark;
 
   const SparkLiveSnapshot({
     required this.slots,
@@ -221,11 +235,34 @@ class SparkLiveSnapshot {
     this.lastSyncedAt,
     this.isConnected = false,
     this.isSimulated = false,
+    this.ambientLdrValue,
+    this.ambientLdrDark = false,
   });
 
   int get occupiedCount => slots.where((s) => s.isOccupied).length;
   int get availableCount => SparkHardwareSpec.totalSlots - occupiedCount;
   bool get isFull => availableCount <= 0;
+
+  /// Jumlah slot yang sudah mengirim pembacaan jarak HC-SR04.
+  int get hcReadingCount => slots.where((s) => s.jarak != null).length;
+  bool get hasHcReadings => hcReadingCount > 0;
+
+  /// True bila ada objek di zona deteksi ultrasonik (0.5 - 4.0 cm).
+  bool get hasHcDetection => slots.any((s) => s.isWithinUltrasonicZone);
+
+  /// Ringkasan jarak HC-SR04 per slot, contoh: `A:8.0 · B:13.8 · C:14.4`.
+  String get hcSummaryLabel => slots
+      .map(
+        (s) =>
+            '${s.upperKey}:${s.jarak != null ? s.jarak!.toStringAsFixed(1) : '-'}',
+      )
+      .join(' · ');
+
+  bool get hasAnyLdrReading =>
+      slots.any((s) => s.ldr != null) || ambientLdrValue != null;
+
+  /// Nilai LDR efektif: prioritas data per-slot, fallback ke sensor global.
+  int? ldrValueForSlot(ParkingSlotData slot) => slot.ldr ?? ambientLdrValue;
 
   List<OcrQueueEntry> get waitingQueue {
     final waiting = queueEntries.where((e) => e.isWaiting).toList();
@@ -290,6 +327,11 @@ class SparkLiveSnapshot {
     final configMap = asMap(smartpark['config']);
     final queueMap = asMap(root['antrean_plat']);
     final gateLogsMap = asMap(smartpark['gate_logs']);
+    final sensorsMap = asMap(smartpark['sensors']);
+    final ldrSensorMap = asMap(sensorsMap['ldr']);
+    final ambientLdr = ldrSensorMap['value'] != null
+        ? asInt(ldrSensorMap['value'])
+        : null;
 
     final parsedSlots = [
       for (final k in ['a', 'b', 'c'])
@@ -334,6 +376,8 @@ class SparkLiveSnapshot {
       lastSyncedAt: syncedAt ?? DateTime.now(),
       isConnected: slotsMap.isNotEmpty,
       isSimulated: isSimulated,
+      ambientLdrValue: ambientLdr,
+      ambientLdrDark: ldrSensorMap['dark'] == true,
     );
   }
 }

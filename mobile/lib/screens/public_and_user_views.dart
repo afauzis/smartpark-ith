@@ -434,6 +434,7 @@ class HomeOverviewTab extends StatelessWidget {
               slot: slot,
               isAdmin: isAdmin,
               isLoggedIn: controller.isLoggedIn,
+              fallbackLdrValue: snap.ambientLdrValue,
               isBookmarked: user?.activeParkingSlot == slot.label,
               onSaveSlot: () async {
                 final msg = await controller.saveParkingSlot(slot.label);
@@ -455,7 +456,11 @@ class HomeOverviewTab extends StatelessWidget {
 
           // Admin Compact 2x2 Health Grid + Quick Action
           if (isAdmin) ...[
-            _AdminHealthGrid(controller: controller, snapshot: snap),
+            _AdminHealthGrid(
+              controller: controller,
+              snapshot: snap,
+              onOpenSlotsTab: onOpenSlotsTab,
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -675,10 +680,12 @@ class _CompactUserBookmarkBar extends StatelessWidget {
 class _AdminHealthGrid extends StatelessWidget {
   final SparkController controller;
   final SparkLiveSnapshot snapshot;
+  final VoidCallback? onOpenSlotsTab;
 
   const _AdminHealthGrid({
     required this.controller,
     required this.snapshot,
+    this.onOpenSlotsTab,
   });
 
   @override
@@ -686,6 +693,9 @@ class _AdminHealthGrid extends StatelessWidget {
     final espOnline = controller.isEspOnline;
     final gateOpening = snapshot.isGateActivelyOpening();
     final waiting = snapshot.waitingQueue;
+    final ldrActiveCount = snapshot.slots
+        .where((s) => snapshot.ldrValueForSlot(s) != null)
+        .length;
 
     return Column(
       children: [
@@ -739,18 +749,249 @@ class _AdminHealthGrid extends StatelessWidget {
             Expanded(
               child: _HealthTile(
                 title: '3 SENSOR LDR',
-                value: snapshot.isConnected ? '3 AKTIF' : 'MENUNGGU',
+                value: ldrActiveCount > 0
+                    ? '$ldrActiveCount AKTIF'
+                    : 'MENUNGGU',
                 detail: snapshot.slots
-                    .map((s) => '${s.upperKey}:${s.ldr ?? "-"}')
+                    .map(
+                      (s) =>
+                          '${s.upperKey}:${snapshot.ldrValueForSlot(s) ?? "-"}',
+                    )
                     .join(' · '),
-                active: snapshot.isConnected,
+                active: ldrActiveCount > 0,
                 activeColor: SparkColors.emerald,
                 inactiveColor: SparkColors.slate500,
               ),
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        _HcSensorMonitorCard(snapshot: snapshot, onTap: onOpenSlotsTab),
       ],
+    );
+  }
+}
+
+class _HcSensorMonitorCard extends StatelessWidget {
+  final SparkLiveSnapshot snapshot;
+  final VoidCallback? onTap;
+
+  const _HcSensorMonitorCard({required this.snapshot, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final detected = snapshot.hasHcDetection;
+    final hasReadings = snapshot.hasHcReadings;
+
+    final (pillLabel, pillFg, pillBg) = !hasReadings
+        ? ('MENUNGGU', SparkColors.slate500, SparkColors.slate100)
+        : detected
+        ? ('TERDETEKSI', SparkColors.rose, SparkColors.roseSoft)
+        : ('AMAN', SparkColors.emerald, SparkColors.emeraldSoft);
+
+    final headerAccent = detected ? SparkColors.rose : SparkColors.orange;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _elevatedCardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: headerAccent.withValues(alpha: isDark ? 0.2 : 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.sensors_rounded,
+                  size: 18,
+                  color: detected
+                      ? SparkColors.roseBright
+                      : SparkColors.orange,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'MONITORING SENSOR HC-SR04',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w900,
+                        color: SparkColors.slate500,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hasReadings
+                          ? '${snapshot.hcReadingCount}/3 sensor aktif • batas ≤ 4.0 cm'
+                          : 'Menunggu pembacaan jarak ultrasonik',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(
+                label: pillLabel,
+                foreground: pillFg,
+                background: pillBg,
+                pulse: detected,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (int i = 0; i < snapshot.slots.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: _HcSlotGauge(slot: snapshot.slots[i])),
+              ],
+            ],
+          ),
+          if (onTap != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(8),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Lihat Detail Sensor',
+                        style: TextStyle(
+                          color: SparkColors.orange,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: SparkColors.orange,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HcSlotGauge extends StatelessWidget {
+  final ParkingSlotData slot;
+
+  const _HcSlotGauge({required this.slot});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasReading = slot.jarak != null;
+    final detected = slot.isWithinUltrasonicZone;
+    final accent = !hasReading
+        ? SparkColors.slate400
+        : detected
+        ? SparkColors.rose
+        : SparkColors.emerald;
+    final softBg = !hasReading
+        ? (isDark ? SparkColors.slate950 : SparkColors.slate50)
+        : detected
+        ? (isDark
+              ? SparkColors.rose.withValues(alpha: 0.14)
+              : SparkColors.roseSoft)
+        : (isDark
+              ? SparkColors.emerald.withValues(alpha: 0.14)
+              : SparkColors.emeraldSoft);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+      decoration: BoxDecoration(
+        color: softBg,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: accent.withValues(alpha: detected ? 0.6 : 0.22),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                slot.upperKey,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: SparkColors.slate500,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(
+            slot.jarakLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: hasReading
+                  ? (isDark ? Colors.white : SparkColors.slate900)
+                  : SparkColors.slate400,
+            ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: slot.hcProximityRatio,
+              minHeight: 4,
+              backgroundColor: isDark
+                  ? SparkColors.slate800
+                  : SparkColors.slate200,
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            hasReading ? (detected ? 'TERDETEKSI' : 'AMAN') : 'N/A',
+            style: TextStyle(
+              fontSize: 8.5,
+              fontWeight: FontWeight.w900,
+              color: accent,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
