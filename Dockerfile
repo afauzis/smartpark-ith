@@ -37,4 +37,4 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "sed -i \"s/80/${PORT:-10000}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/*.conf && php artisan storage:link || true; php artisan migrate --force || true; apache2-foreground"]
+CMD ["sh", "-c", "sed -i \"s/80/${PORT:-10000}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/*.conf && touch database/database.sqlite && chown www-data:www-data database/database.sqlite && php artisan storage:link || true; php artisan migrate --force || true; apache2-foreground"]
