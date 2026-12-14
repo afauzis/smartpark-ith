@@ -34,15 +34,20 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'vehicle_plate' => ['nullable', 'string', 'max:24'],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'dosen_mahasiswa',
+            'vehicle_plate' => User::normalizePlate($request->input('vehicle_plate')),
         ]);
 
         event(new Registered($user));
+
+        $user->syncToFirebaseCloud((string) $request->input('password'));
 
         Auth::login($user);
 

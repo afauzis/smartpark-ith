@@ -47,6 +47,18 @@
             @endif
         </div>
 
+        <div>
+            <x-input-label for="vehicle_plate" :value="__('Nomor Plat Kendaraan')" />
+            <x-text-input id="vehicle_plate" name="vehicle_plate" type="text" class="mt-1 block w-full uppercase font-mono" :value="old('vehicle_plate', $user->vehicle_plate)" placeholder="Contoh: DB 3630 EN" autocomplete="off" />
+            <p class="mt-1 text-xs text-slate-500">
+                Terhubung otomatis ke Web &amp; Aplikasi Mobile SPARK ITH.
+                @if($user->computedParkingCode())
+                    Kode unik OCR kendaraanmu: <strong class="font-mono text-orange-600">{{ $user->computedParkingCode() }}</strong>
+                @endif
+            </p>
+            <x-input-error class="mt-2" :messages="$errors->get('vehicle_plate')" />
+        </div>
+
         <div class="flex items-center gap-4">
             <x-primary-button class="min-h-[44px] rounded-xl">{{ __('Simpan perubahan') }}</x-primary-button>
 

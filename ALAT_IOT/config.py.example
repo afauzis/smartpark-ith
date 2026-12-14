@@ -1,0 +1,7 @@
+# Salin menjadi config.py, lalu upload bersama main.py ke ESP32.
+WIFI_SSID = "NAMA_WIFI_EXPO"
+WIFI_PASSWORD = "PASSWORD_WIFI_EXPO"
+FIREBASE_URL = "https://smartpark-ith-default-rtdb.firebaseio.com/smartpark"
+LDR_PIN = 34
+LED_PIN = 27
+LDR_DARK_THRESHOLD = 1800

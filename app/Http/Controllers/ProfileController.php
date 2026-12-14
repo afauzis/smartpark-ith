@@ -34,6 +34,8 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        $request->user()->syncToFirebaseCloud();
+
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 

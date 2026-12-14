@@ -1,8 +1,11 @@
+@php
+    /** @var \App\Models\User $currentUser */
+    $currentUser = auth()->user();
+    $userPayload = $currentUser->toMobilePayload();
+@endphp
 <x-app-layout>
     <x-slot name="header">
-        <!-- CDN Tailwind CSS agar style visual langsung aktif sempurna -->
         <script src="https://cdn.tailwindcss.com"></script>
-
         <h2 class="font-extrabold text-xl text-slate-800 leading-tight">
             {{ __('Dashboard Mahasiswa & Dosen') }}
         </h2>
@@ -20,18 +23,40 @@
                     <h3 class="text-2xl font-black text-slate-900">Ketersediaan Parkir Real-Time</h3>
                     <p class="text-slate-500 text-sm mt-1">Status ketersediaan 3 slot utama area parkir Institut Teknologi Bacharuddin Jusuf Habibie.</p>
                 </div>
-                
+
                 <div id="general-status" class="inline-flex items-center gap-3 px-5 md:px-8 py-3 rounded-full bg-slate-100 text-slate-600 font-extrabold text-base md:text-xl shadow-inner">
                     <span>MEMUAT DATA...</span>
                 </div>
             </div>
 
-            <!-- WIDGET PENANDA PARKIR PRIBADI -->
+            <!-- DETEKSI OTOMATIS KENDARAAN TERDAFTAR -->
+            <div id="auto-vehicle-banner" class="hidden rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <span class="inline-block rounded-full bg-emerald-600 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Deteksi Otomatis Kamera AI</span>
+                        <h4 id="auto-vehicle-title" class="mt-2 text-lg font-black text-emerald-950">Kendaraanmu terdeteksi di area parkir</h4>
+                        <p id="auto-vehicle-detail" class="mt-0.5 text-sm font-medium text-emerald-800"></p>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="w-fit rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-black text-emerald-800 transition hover:bg-emerald-100">Kelola Plat Kendaraan</a>
+                </div>
+            </div>
+
+            <!-- WIDGET PENANDA PARKIR PRIBADI (TERSINKRON KE MYSQL & MOBILE APP) -->
             <div class="bg-slate-950 rounded-3xl p-5 md:p-6 text-white shadow-md border border-slate-800">
-                <div>
-                    <span class="text-orange-300 font-bold text-xs uppercase tracking-wider">Fitur Pengingat Lokasi</span>
-                    <h4 class="text-xl font-extrabold mt-0.5">Simpan lokasi parkir dalam satu klik</h4>
-                    <p id="user-park-status" class="text-slate-300 text-sm mt-1">Pilih slot tempat kendaraanmu diparkir.</p>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <span class="text-orange-300 font-bold text-xs uppercase tracking-wider">Sinkron Web &amp; Aplikasi Mobile</span>
+                        <h4 class="text-xl font-extrabold mt-0.5">Simpan lokasi parkir dalam satu klik</h4>
+                        <p id="user-park-status" class="text-slate-300 text-sm mt-1">Pilih slot tempat kendaraanmu diparkir.</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs">
+                        <span class="block text-slate-400 font-bold uppercase tracking-wider text-[10px]">Identitas Kendaraan Akun</span>
+                        @if($userPayload['vehicle_plate'])
+                            <span class="mt-0.5 block font-mono text-sm font-black text-orange-300">{{ $userPayload['vehicle_plate'] }} <span class="text-slate-400">•</span> {{ $userPayload['parking_code'] }}</span>
+                        @else
+                            <a href="{{ route('profile.edit') }}" class="mt-0.5 inline-block font-bold text-orange-400 underline hover:text-orange-300">+ Tambah nomor plat di Profil</a>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -41,7 +66,7 @@
                 </div>
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     <button id="btn-clear-slot" onclick="clearUserSlot()" class="hidden rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700">Selesai parkir</button>
-                    <span class="text-xs text-slate-400">Lokasi tersimpan di perangkat ini selama maksimal 8 jam.</span>
+                    <span class="text-xs text-slate-400">Tersimpan di akun MySQL (otomatis tampil di Web &amp; Mobile App selama maksimal 8 jam).</span>
                 </div>
             </div>
 
@@ -57,92 +82,58 @@
 
             <!-- RIWAYAT DAN NOTIFIKASI PERSONAL -->
             <div id="history-panel" class="hidden grid grid-cols-1 gap-4 lg:grid-cols-2" role="tabpanel">
-                <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"><div class="flex items-center justify-between"><div><span class="text-xs font-bold uppercase tracking-wider text-orange-600">Aktivitas pribadi</span><h4 class="mt-1 text-lg font-black text-slate-900">Riwayat parkir</h4></div><span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">Perangkat ini</span></div><div id="parking-history" class="mt-4 space-y-3"><p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada riwayat parkir.</p></div></div>
-                <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"><div class="flex items-center justify-between"><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Informasi sistem</span><h4 class="mt-1 text-lg font-black text-slate-900">Notifikasi</h4></div><span id="notification-count" class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-700">0 baru</span></div><div id="parking-notifications" class="mt-4 space-y-3"><p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Notifikasi akan muncul saat ada aktivitas parkir.</p></div></div>
+                <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"><div class="flex items-center justify-between"><div><span class="text-xs font-bold uppercase tracking-wider text-orange-600">Aktivitas akun</span><h4 class="mt-1 text-lg font-black text-slate-900">Riwayat parkir</h4></div><span class="rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700">Sinkron MySQL</span></div><div id="parking-history" class="mt-4 space-y-3"><p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada riwayat parkir.</p></div></div>
+                <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"><div class="flex items-center justify-between"><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Informasi sistem</span><h4 class="mt-1 text-lg font-black text-slate-900">Notifikasi live</h4></div><span id="notification-count" class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-700">0 baru</span></div><div id="parking-notifications" class="mt-4 space-y-3"><p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Notifikasi akan muncul saat ada aktivitas parkir.</p></div></div>
             </div>
 
             <div id="info-panel" class="hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:p-6" role="tabpanel">
-                <div class="flex items-start gap-4"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-lg font-black text-emerald-700">i</div><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Informasi sistem</span><h4 class="mt-1 text-lg font-black text-slate-900">Cara menggunakan SmartPark</h4><p class="mt-2 text-sm leading-6 text-slate-500">Pilih slot pada tab Slot Parkir untuk menyimpan lokasi kendaraan. Gunakan tombol Selesai parkir setelah meninggalkan area. Data pengingat dan notifikasi tersimpan di perangkat ini.</p></div></div>
-                <div class="mt-6 grid gap-3 md:grid-cols-3"><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">01</p><p class="mt-1 text-sm font-bold text-slate-800">Pilih lokasi</p></div><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">02</p><p class="mt-1 text-sm font-bold text-slate-800">Ingat posisi kendaraan</p></div><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">03</p><p class="mt-1 text-sm font-bold text-slate-800">Tandai selesai saat keluar</p></div></div>
+                <div class="flex items-start gap-4"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-lg font-black text-emerald-700">i</div><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Informasi sistem</span><h4 class="mt-1 text-lg font-black text-slate-900">Cara kerja SmartPark ITH</h4><p class="mt-2 text-sm leading-6 text-slate-500">Saat tiba di gerbang, tekan tombol fisik agar palang membuka otomatis (selama slot belum penuh) dan kamera AI akan membaca plat kendaraanmu ke dalam antrean FIFO. Isi nomor plat di menu Profil agar posisimu otomatis dikenali baik di Website maupun Aplikasi Mobile SPARK ITH.</p></div></div>
+                <div class="mt-6 grid gap-3 md:grid-cols-3"><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">01</p><p class="mt-1 text-sm font-bold text-slate-800">Masuk gerbang &amp; scan plat AI</p></div><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">02</p><p class="mt-1 text-sm font-bold text-slate-800">Parkir di slot kosong (LED menyala)</p></div><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase text-slate-400">03</p><p class="mt-1 text-sm font-bold text-slate-800">Pantau dari Web atau Mobile App</p></div></div>
             </div>
 
             <!-- STATISTIK RINGKAS -->
             <div id="overview-panel" class="space-y-5 md:space-y-8" role="tabpanel">
-            <div class="grid grid-cols-2 gap-3 md:gap-6">
-                <div class="p-4 md:p-6 bg-emerald-50/80 border border-emerald-200/60 rounded-2xl flex justify-between items-center">
-                    <div>
-                        <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Slot Tersedia</span>
-                        <div id="stat-tersedia" class="text-4xl font-black text-emerald-800 mt-1">-</div>
+                <div class="grid grid-cols-2 gap-3 md:gap-6">
+                    <div class="p-4 md:p-6 bg-emerald-50/80 border border-emerald-200/60 rounded-2xl flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Slot Tersedia</span>
+                            <div id="stat-tersedia" class="text-4xl font-black text-emerald-800 mt-1">-</div>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">✓</div>
                     </div>
-                    <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">
-                        ✓
+
+                    <div class="p-4 md:p-6 bg-rose-50/80 border border-rose-200/60 rounded-2xl flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Slot Terisi</span>
+                            <div id="stat-terisi" class="text-4xl font-black text-rose-800 mt-1">-</div>
+                        </div>
+                        <div class="w-12 h-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">✕</div>
                     </div>
                 </div>
-
-                <div class="p-4 md:p-6 bg-rose-50/80 border border-rose-200/60 rounded-2xl flex justify-between items-center">
-                    <div>
-                        <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Slot Terisi</span>
-                        <div id="stat-terisi" class="text-4xl font-black text-rose-800 mt-1">-</div>
-                    </div>
-                    <div class="w-12 h-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">
-                        ✕
-                    </div>
-                </div>
-            </div>
-
             </div>
 
             <div id="slot-panel" class="hidden space-y-5 md:space-y-8" role="tabpanel">
-            <!-- DENAH VISUAL 3 SLOT PARKIR -->
-            <div>
-                <h3 class="text-lg font-bold text-slate-800 mb-4">Pemantauan Detail Slot</h3>
-                <div class="grid grid-cols-3 gap-2 sm:gap-6">
-                    <!-- SLOT A -->
-                    <div id="card-slot-a" class="slot-card min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-colors duration-300 sm:rounded-2xl sm:p-4 md:p-6">
-                        <div>
-                            <div class="mb-3 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-                                <span id="slot-label-a" class="text-sm font-black text-slate-800 sm:text-xl">SLOT A</span>
-                                <span id="badge-slot-a" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
-                            </div>
-                            <div id="slot-content-a" class="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-3 text-center transition-colors duration-300 sm:rounded-xl sm:py-5 md:py-8">
-                                <span id="icon-slot-a" class="text-4xl block mb-2">🚗</span>
-                                <span id="text-slot-a" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
-                                <span id="plat-slot-a" class="mt-1 block text-[10px] font-bold text-slate-500">Plat belum terbaca</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- SLOT B -->
-                    <div id="card-slot-b" class="slot-card min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-colors duration-300 sm:rounded-2xl sm:p-4 md:p-6">
-                        <div>
-                            <div class="mb-3 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-                                <span id="slot-label-b" class="text-sm font-black text-slate-800 sm:text-xl">SLOT B</span>
-                                <span id="badge-slot-b" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
-                            </div>
-                            <div id="slot-content-b" class="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-3 text-center transition-colors duration-300 sm:rounded-xl sm:py-5 md:py-8">
-                                <span id="icon-slot-b" class="text-4xl block mb-2">🚗</span>
-                                <span id="text-slot-b" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
-                                <span id="plat-slot-b" class="mt-1 block text-[10px] font-bold text-slate-500">Plat belum terbaca</span>
+                <!-- DENAH VISUAL 3 SLOT PARKIR -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Pemantauan Detail Slot</h3>
+                    <div class="grid grid-cols-3 gap-2 sm:gap-6">
+                        @foreach(['a' => 'SLOT A', 'b' => 'SLOT B', 'c' => 'SLOT C'] as $key => $label)
+                        <div id="card-slot-{{ $key }}" class="slot-card min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-colors duration-300 sm:rounded-2xl sm:p-4 md:p-6">
+                            <div>
+                                <div class="mb-3 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+                                    <span id="slot-label-{{ $key }}" class="text-sm font-black text-slate-800 sm:text-xl">{{ $label }}</span>
+                                    <span id="badge-slot-{{ $key }}" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
+                                </div>
+                                <div id="slot-content-{{ $key }}" class="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-3 text-center transition-colors duration-300 sm:rounded-xl sm:py-5 md:py-8">
+                                    <span id="icon-slot-{{ $key }}" class="text-4xl block mb-2">🚗</span>
+                                    <span id="text-slot-{{ $key }}" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
+                                    <span id="plat-slot-{{ $key }}" class="mt-1 block text-[10px] font-bold text-slate-200/90">Siap digunakan</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- SLOT C -->
-                    <div id="card-slot-c" class="slot-card min-w-0 rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition-colors duration-300 sm:rounded-2xl sm:p-4 md:p-6">
-                        <div>
-                            <div class="mb-3 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-                                <span id="slot-label-c" class="text-sm font-black text-slate-800 sm:text-xl">SLOT C</span>
-                                <span id="badge-slot-c" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">MENUNGGU</span>
-                            </div>
-                            <div id="slot-content-c" class="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-3 text-center transition-colors duration-300 sm:rounded-xl sm:py-5 md:py-8">
-                                <span id="icon-slot-c" class="text-4xl block mb-2">🚗</span>
-                                <span id="text-slot-c" class="font-extrabold text-sm text-slate-600">MENGECEK...</span>
-                                <span id="plat-slot-c" class="mt-1 block text-[10px] font-bold text-slate-500">Plat belum terbaca</span>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 </div>
-            </div>
             </div>
 
         </div>
@@ -153,11 +144,16 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
     <script>
+        let userState = @json($userPayload);
+        let latestSlots = {};
+        let lastDetectedSlotForUser = null;
+        let lastKnownFullState = null;
+
         document.addEventListener('DOMContentLoaded', function () {
+            setProfessionalVehicleIcons();
             checkSavedUserSlot();
             renderParkingHistory();
             renderParkingNotifications();
-            setProfessionalVehicleIcons();
             switchDashboardTab('overview');
 
             const firebaseConfig = {
@@ -176,85 +172,53 @@
             }
             const database = firebase.database();
 
-            // SINKRONISASI REAL-TIME DENGAN FIREBASE
             database.ref('smartpark/slots').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) return;
+                latestSlots = data;
 
                 let countTerisi = 0;
 
-                // --- SLOT A ---
-                const slotA = data.slot_a || { status: 'KOSONG' };
-                const badgeA = document.getElementById('badge-slot-a');
-                const textA = document.getElementById('text-slot-a');
-                const iconA = document.getElementById('icon-slot-a');
-                document.getElementById('plat-slot-a').innerText = getPlateNumber(slotA) || 'Plat belum terbaca';
-                if (slotA.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    updateSlotCard('a', true);
-                    badgeA.innerText = 'TERISI';
-                    badgeA.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textA.innerText = 'SLOT TERISI';
-                    textA.className = 'font-extrabold text-sm text-rose-600';
-                    iconA.style.opacity = '1';
-                } else {
-                    updateSlotCard('a', false);
-                    badgeA.innerText = 'KOSONG';
-                    badgeA.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textA.innerText = 'SIAP DIGUNAKAN';
-                    textA.className = 'font-extrabold text-sm text-emerald-600';
-                    iconA.style.opacity = '0.2';
-                }
+                ['a', 'b', 'c'].forEach((k) => {
+                    const slotData = data[`slot_${k}`] || { status: 'KOSONG' };
+                    const badge = document.getElementById(`badge-slot-${k}`);
+                    const text = document.getElementById(`text-slot-${k}`);
+                    const icon = document.getElementById(`icon-slot-${k}`);
+                    const platEl = document.getElementById(`plat-slot-${k}`);
+                    const occupied = String(slotData.status || '').toUpperCase() === 'TERISI';
+                    const plateLabel = getPlateOrCodeLabel(slotData);
 
-                // --- SLOT B ---
-                const slotB = data.slot_b || { status: 'KOSONG' };
-                const badgeB = document.getElementById('badge-slot-b');
-                const textB = document.getElementById('text-slot-b');
-                const iconB = document.getElementById('icon-slot-b');
-                document.getElementById('plat-slot-b').innerText = getPlateNumber(slotB) || 'Plat belum terbaca';
-                if (slotB.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    updateSlotCard('b', true);
-                    badgeB.innerText = 'TERISI';
-                    badgeB.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textB.innerText = 'SLOT TERISI';
-                    textB.className = 'font-extrabold text-sm text-rose-600';
-                    iconB.style.opacity = '1';
-                } else {
-                    updateSlotCard('b', false);
-                    badgeB.innerText = 'KOSONG';
-                    badgeB.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textB.innerText = 'SIAP DIGUNAKAN';
-                    textB.className = 'font-extrabold text-sm text-emerald-600';
-                    iconB.style.opacity = '0.2';
-                }
+                    if (occupied) {
+                        countTerisi++;
+                        updateSlotCard(k, true);
+                        badge.innerText = 'TERISI';
+                        badge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
+                        text.innerText = 'SLOT TERISI';
+                        if (icon) icon.style.opacity = '1';
+                        if (platEl) platEl.innerText = plateLabel || (slotData.waktu_parkir ? `Sejak ${slotData.waktu_parkir}` : 'Kendaraan terdeteksi');
+                    } else {
+                        updateSlotCard(k, false);
+                        badge.innerText = 'KOSONG';
+                        badge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
+                        text.innerText = 'SIAP DIGUNAKAN';
+                        if (icon) icon.style.opacity = '0.25';
+                        if (platEl) platEl.innerText = 'Tersedia untuk parkir';
+                    }
+                });
 
-                // --- SLOT C ---
-                const slotC = data.slot_c || { status: 'KOSONG' };
-                const badgeC = document.getElementById('badge-slot-c');
-                const textC = document.getElementById('text-slot-c');
-                const iconC = document.getElementById('icon-slot-c');
-                document.getElementById('plat-slot-c').innerText = getPlateNumber(slotC) || 'Plat belum terbaca';
-                if (slotC.status.toUpperCase() === 'TERISI') {
-                    countTerisi++;
-                    updateSlotCard('c', true);
-                    badgeC.innerText = 'TERISI';
-                    badgeC.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700';
-                    textC.innerText = 'SLOT TERISI';
-                    textC.className = 'font-extrabold text-sm text-rose-600';
-                    iconC.style.opacity = '1';
-                } else {
-                    updateSlotCard('c', false);
-                    badgeC.innerText = 'KOSONG';
-                    badgeC.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
-                    textC.innerText = 'SIAP DIGUNAKAN';
-                    textC.className = 'font-extrabold text-sm text-emerald-600';
-                    iconC.style.opacity = '0.2';
-                }
+                checkAutoDetectedVehicle(data);
+                checkSavedUserSlot();
 
-                // KALKULASI RINGKAS 3 SLOT
                 const totalSlot = 3;
                 const countTersedia = totalSlot - countTerisi;
+                const isFullNow = countTersedia === 0;
+                if (lastKnownFullState !== null && lastKnownFullState !== isFullNow) {
+                    addParkingNotification(isFullNow
+                        ? 'Area parkir saat ini penuh (3/3 slot terisi).'
+                        : `Slot parkir kembali tersedia (${countTersedia} slot kosong).`);
+                    renderParkingNotifications();
+                }
+                lastKnownFullState = isFullNow;
 
                 document.getElementById('stat-terisi').innerText = countTerisi;
                 document.getElementById('stat-tersedia').innerText = countTersedia;
@@ -270,81 +234,138 @@
             });
         });
 
-        function getPlateNumber(slotData) {
-            const value = [slotData.plat, slotData.plat_nomor, slotData.nomor_plat, slotData.plate]
-                .find(value => value && String(value).trim() !== '-');
-            return value ? String(value).trim().toUpperCase() : '';
+        function normalizeCode(val) {
+            return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         }
 
-        // LOGIKA PENANDA SLOT PARKIR PRIBADI (AUTO-RESET 8 JAM)
-        function saveUserSlot(selectedSlot) {
+        function getPlateOrCodeLabel(slotData) {
+            const kode = slotData.kode_unik && slotData.kode_unik !== '-' ? slotData.kode_unik : '';
+            const myPlate = normalizeCode(userState.vehicle_plate);
+            const slotPlate = normalizeCode(slotData.plat);
+            if (myPlate && slotPlate === myPlate) {
+                return `Kendaraanmu (${userState.vehicle_plate})`;
+            }
+            return kode ? `Kode: ${kode}` : '';
+        }
+
+        function checkAutoDetectedVehicle(slots) {
+            const banner = document.getElementById('auto-vehicle-banner');
+            const title = document.getElementById('auto-vehicle-title');
+            const detail = document.getElementById('auto-vehicle-detail');
+            if (!banner || (!userState.vehicle_plate && !userState.parking_code)) return;
+
+            const myPlate = normalizeCode(userState.vehicle_plate);
+            const myCode = normalizeCode(userState.parking_code);
+
+            let matchedSlot = null;
+            let matchedData = null;
+
+            ['a', 'b', 'c'].forEach((k) => {
+                const s = slots[`slot_${k}`] || {};
+                if (String(s.status || '').toUpperCase() !== 'TERISI') return;
+                const sPlate = normalizeCode(s.plat);
+                const sCode = normalizeCode(s.kode_unik);
+                if ((myPlate && sPlate === myPlate) || (myCode && sCode === myCode)) {
+                    matchedSlot = `SLOT ${k.toUpperCase()}`;
+                    matchedData = s;
+                }
+            });
+
+            if (matchedSlot) {
+                banner.classList.remove('hidden');
+                title.innerText = `Kendaraanmu (${userState.vehicle_plate}) terdeteksi di ${matchedSlot}!`;
+                detail.innerText = `Kode unik: ${matchedData.kode_unik || userState.parking_code || '-'}${matchedData.waktu_parkir ? ` • Masuk: ${matchedData.waktu_parkir}` : ''}`;
+                if (lastDetectedSlotForUser !== matchedSlot) {
+                    lastDetectedSlotForUser = matchedSlot;
+                    addParkingNotification(`Kamera AI mendeteksi kendaraanmu (${userState.vehicle_plate}) di ${matchedSlot}.`);
+                    renderParkingNotifications();
+                }
+            } else {
+                lastDetectedSlotForUser = null;
+                banner.classList.add('hidden');
+            }
+        }
+
+        async function saveUserSlot(selectedSlot) {
             if (!selectedSlot) return;
 
-            const now = new Date();
-            const timeNowStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            
-            localStorage.setItem('my_parked_slot', selectedSlot);
-            localStorage.setItem('my_parked_time', timeNowStr);
-            localStorage.setItem('my_parked_timestamp', now.getTime());
-            updateSavedSlotButtons(selectedSlot);
-            addParkingHistory(selectedSlot, 'Masuk');
-            addParkingNotification(`Lokasi kendaraan disimpan di ${selectedSlot}.`);
+            try {
+                const response = await fetch('{{ route('user.parking') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ action: 'save', slot: selectedSlot }),
+                });
+                const result = await response.json();
+                if (response.ok && result.user) {
+                    userState = result.user;
+                }
+            } catch (e) {
+                console.warn('Gagal sinkron ke server:', e);
+            }
 
+            addParkingNotification(`Lokasi kendaraan disimpan di ${selectedSlot} (tersinkron ke Mobile App).`);
             checkSavedUserSlot();
             renderParkingHistory();
             renderParkingNotifications();
         }
 
-        function clearUserSlot() {
-            const savedSlot = localStorage.getItem('my_parked_slot');
-            localStorage.removeItem('my_parked_slot');
-            localStorage.removeItem('my_parked_time');
-            localStorage.removeItem('my_parked_timestamp');
+        async function clearUserSlot() {
+            try {
+                const response = await fetch('{{ route('user.parking') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ action: 'clear' }),
+                });
+                const result = await response.json();
+                if (response.ok && result.user) {
+                    userState = result.user;
+                }
+            } catch (e) {
+                console.warn('Gagal sinkron ke server:', e);
+            }
+
             ['card-slot-a', 'card-slot-b', 'card-slot-c'].forEach(id => {
                 const card = document.getElementById(id);
                 if (card) card.classList.remove('ring-4', 'ring-orange-500');
             });
-            updateSavedSlotButtons(null);
 
+            addParkingNotification('Sesi parkir telah ditandai selesai.');
             checkSavedUserSlot();
-            if (savedSlot) {
-                addParkingHistory(savedSlot, 'Selesai');
-                addParkingNotification('Sesi parkir telah ditandai selesai.');
-            }
             renderParkingHistory();
             renderParkingNotifications();
         }
 
         function checkSavedUserSlot() {
-            const savedSlot = localStorage.getItem('my_parked_slot');
-            const savedTime = localStorage.getItem('my_parked_time');
-            const savedTimestamp = localStorage.getItem('my_parked_timestamp');
+            const savedSlot = userState.active_parking_slot;
+            const savedTime = userState.active_parking_time;
 
             const statusEl = document.getElementById('user-park-status');
             const clearBtn = document.getElementById('btn-clear-slot');
 
-            if (savedSlot && savedTimestamp) {
-                const now = new Date().getTime();
-                const eightHoursInMs = 8 * 60 * 60 * 1000;
+            if (savedSlot) {
+                const key = savedSlot.split(' ')[1]?.toLowerCase();
+                const liveSlot = latestSlots[`slot_${key}`];
+                const liveNote = liveSlot && String(liveSlot.status || '').toUpperCase() === 'KOSONG'
+                    ? ' <span class="text-amber-300">(Sensor membaca slot ini sedang kosong)</span>'
+                    : '';
 
-                // Cek Apakah Penanda Sudah Lewat dari 8 Jam
-                if (now - parseInt(savedTimestamp) > eightHoursInMs) {
-                    clearUserSlot();
-                    return;
-                }
-
-                statusEl.innerHTML = `Kendaraan Anda ditandai di <b class="text-white underline">${savedSlot}</b> sejak pukul <b>${savedTime} WITA</b>.`;
+                statusEl.innerHTML = `Kendaraan Anda ditandai di <b class="text-white underline">${savedSlot}</b>${savedTime ? ` sejak pukul <b>${savedTime}</b>` : ''}.${liveNote}`;
                 clearBtn.classList.remove('hidden');
 
-                const targetCardId = 'card-slot-' + savedSlot.split(' ')[1].toLowerCase();
+                const targetCardId = 'card-slot-' + key;
                 ['card-slot-a', 'card-slot-b', 'card-slot-c'].forEach(id => {
                     const card = document.getElementById(id);
                     if (card) {
-                        if (id === targetCardId) {
-                            card.classList.add('ring-4', 'ring-orange-500');
-                        } else {
-                            card.classList.remove('ring-4', 'ring-orange-500');
-                        }
+                        card.classList.toggle('ring-4', id === targetCardId);
+                        card.classList.toggle('ring-orange-500', id === targetCardId);
                     }
                 });
                 updateSavedSlotButtons(savedSlot);
@@ -403,12 +424,6 @@
             });
         }
 
-        function addParkingHistory(slot, action) {
-            const history = JSON.parse(localStorage.getItem('parking_history') || '[]');
-            history.unshift({ slot, action, time: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) });
-            localStorage.setItem('parking_history', JSON.stringify(history.slice(0, 8)));
-        }
-
         function addParkingNotification(message) {
             const notifications = JSON.parse(localStorage.getItem('parking_notifications') || '[]');
             notifications.unshift({ message, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
@@ -418,12 +433,12 @@
         function renderParkingHistory() {
             const target = document.getElementById('parking-history');
             if (!target) return;
-            const history = JSON.parse(localStorage.getItem('parking_history') || '[]');
+            const history = Array.isArray(userState.parking_history) ? userState.parking_history : [];
             target.innerHTML = history.length ? history.map(item => `
                 <div class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
                     <div><p class="text-sm font-bold text-slate-800">${item.action} - ${item.slot}</p><p class="text-xs text-slate-500">${item.time}</p></div>
                     <span class="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700">Tersimpan</span>
-                </div>`).join('') : '<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada riwayat parkir.</p>';
+                </div>`).join('') : '<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada riwayat parkir di akun ini.</p>';
         }
 
         function renderParkingNotifications() {

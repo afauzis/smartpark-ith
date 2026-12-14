@@ -13,20 +13,27 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Buat Akun Admin
-        User::create([
-            'name' => 'Admin Syafiq',
-            'email' => 'admin@ith.ac.id',
-            'password' => Hash::make('password123'),
-            'role' => 'admin',
-        ]);
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@ith.ac.id'],
+            [
+                'name' => 'Admin Syafiq',
+                'password' => Hash::make('password123'),
+                'role' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
+        $admin->syncToFirebaseCloud('password123');
 
-        // 2. Buat Akun Mahasiswa / Dosen
-        User::create([
-            'name' => 'Mahasiswa ITH',
-            'email' => 'mahasiswa@ith.ac.id',
-            'password' => Hash::make('password123'),
-            'role' => 'mahasiswa_dosen',
-        ]);
+        $student = User::updateOrCreate(
+            ['email' => 'mahasiswa@ith.ac.id'],
+            [
+                'name' => 'Mahasiswa ITH',
+                'password' => Hash::make('password123'),
+                'role' => 'dosen_mahasiswa',
+                'vehicle_plate' => 'DB 3630 EN',
+                'email_verified_at' => now(),
+            ]
+        );
+        $student->syncToFirebaseCloud('password123');
     }
 }

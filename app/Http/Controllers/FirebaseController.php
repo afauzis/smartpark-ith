@@ -2,28 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Throwable;
 
 class FirebaseController extends Controller
 {
-    public function index()
+    /**
+     * Return the current Firebase Realtime Database snapshot matching the Expo schema.
+     */
+    public function index(): JsonResponse
     {
-        // 1. Menyambungkan ke Realtime Database menggunakan package Kreait
-        $database = Firebase::database();
-        
-        // 2. Mengambil data dari node 'parking_slots' (sensor HC-SR04 Syafiq)
-        $slotsRef = $database->getReference('parking_slots');
-        $dataParkir = $slotsRef->getValue();
+        try {
+            $database = Firebase::database();
+            $smartpark = $database->getReference('smartpark')->getValue() ?? [];
+            $antreanPlat = $database->getReference('antrean_plat')->getValue() ?? [];
+            $slots = data_get($smartpark, 'slots', []);
+            $lastSeen = (int) data_get($smartpark, 'device.last_seen', 0);
 
-        // 3. Mengambil data dari node 'esp32_heartbeat' untuk status alat
-        $heartbeatRef = $database->getReference('esp32_heartbeat');
-        $lastHeartbeat = $heartbeatRef->getValue();
+            $hasSlotTelemetry = collect(['slot_a', 'slot_b', 'slot_c'])
+                ->contains(static fn (string $slot): bool => data_get($slots, "{$slot}.jarak") !== null);
 
-        // 4. Melempar data tersebut ke file resources/views/dashboard.blade.php
-        return view('dashboard', [
-            'dataParkir' => $dataParkir,
-            'lastHeartbeat' => $lastHeartbeat
-        ]);
+            return response()->json([
+                'online' => $lastSeen > 0 && (now()->timestamp - $lastSeen) <= 15,
+                'has_telemetry' => $hasSlotTelemetry,
+                'slots' => $slots,
+                'gate' => data_get($smartpark, 'gate', 'CLOSE'),
+                'gate_override' => (bool) data_get($smartpark, 'gate_override', false),
+                'gate_updated_at' => data_get($smartpark, 'gate_updated_at'),
+                'gate_logs' => data_get($smartpark, 'gate_logs', []),
+                'antrean_plat' => $antreanPlat,
+            ]);
+        } catch (Throwable $exception) {
+            return response()->json(['message' => 'Firebase tidak dapat diakses.'], 503);
+        }
     }
 }

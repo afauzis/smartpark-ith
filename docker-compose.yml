@@ -21,6 +21,10 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: database
       QUEUE_CONNECTION: database
+      FIREBASE_PROJECT: ${FIREBASE_PROJECT:-app}
+      FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-storage/app/private/firebase-service-account.json}
+      FIREBASE_DATABASE_URL: ${FIREBASE_DATABASE_URL:-https://smartpark-ith-default-rtdb.firebaseio.com}
+      WEBCAM_OCR_SECRET: ${WEBCAM_OCR_SECRET:?Set WEBCAM_OCR_SECRET in .env before starting}
     depends_on:
       db:
         condition: service_healthy

@@ -1,25 +1,31 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FirebaseController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama (Welcome / Akses Guest Publik)
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Dashboard Utama (Dipisah berdasarkan Role)
+Route::get('/download/android', [DashboardController::class, 'downloadAndroid'])
+    ->name('mobile.download.android');
+
 Route::get('/dashboard', function () {
     if (auth()->user()->role === 'admin') {
-        return view('admin.dashboard'); // Mengarahkan ke resources/views/admin/dashboard.blade.php
+        return view('admin.dashboard');
     }
-    return view('user.dashboard'); // Mengarahkan ke resources/views/user/dashboard.blade.php
+
+    return view('user.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Halaman Khusus Kontrol Gerbang Admin
+Route::post('/user/parking', [DashboardController::class, 'updateUserParking'])
+    ->middleware(['auth', 'verified'])
+    ->name('user.parking');
+
 Route::get('/admin/control', function () {
-    return view('admin.control'); 
+    return view('admin.control');
 })->middleware(['auth', 'verified', 'role:admin'])->name('admin.control');
 
 Route::post('/admin/parking-code', [DashboardController::class, 'parkingCode'])
@@ -30,8 +36,15 @@ Route::post('/admin/gate', [DashboardController::class, 'setGate'])
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.gate');
 
-// Rute Edit Profil User (Laravel Breeze)
-Route::middleware('auth')->group(function () {
+Route::post('/admin/ocr-queue', [DashboardController::class, 'manageOcrQueue'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.ocr-queue');
+
+Route::get('/api/firebase/status', [FirebaseController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('firebase.status');
+
+Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

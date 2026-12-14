@@ -21,6 +21,14 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Vehicle Plate (Optional) -->
+        <div class="mt-4">
+            <x-input-label for="vehicle_plate" :value="__('Nomor Plat Kendaraan (Opsional)')" />
+            <x-text-input id="vehicle_plate" class="block mt-1 w-full uppercase" type="text" name="vehicle_plate" :value="old('vehicle_plate')" placeholder="Contoh: DB 3630 EN" autocomplete="off" />
+            <p class="mt-1 text-xs text-slate-500">Digunakan untuk mencocokkan kendaraanmu secara otomatis saat terbaca kamera AI.</p>
+            <x-input-error :messages="$errors->get('vehicle_plate')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />

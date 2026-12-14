@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b-4 border-orange-500 shadow-sm">
+<nav x-data="{ open: false }" class="bg-white border-b border-slate-200">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 justify-between sm:h-20">

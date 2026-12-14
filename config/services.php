@@ -39,4 +39,9 @@ return [
         'secret' => env('WEBCAM_OCR_SECRET'),
     ],
 
+    'mobile' => [
+        'android_url' => env('MOBILE_ANDROID_URL'),
+        'ios_url' => env('MOBILE_IOS_URL'),
+    ],
+
 ];

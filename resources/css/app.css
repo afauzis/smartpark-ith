@@ -1,3 +1,39 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Tampilan statis dan rapi: tidak ada gerakan saat hover/fokus. */
+*,
+*::before,
+*::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+html {
+    scroll-behavior: auto;
+}
+
+body {
+    background: #f6f7f9;
+    color: #172033;
+}
+
+.dashboard-shell .rounded-3xl {
+    border-radius: 1rem;
+}
+
+.dashboard-shell .rounded-2xl {
+    border-radius: .75rem;
+}
+
+.dashboard-shell .shadow-xl,
+.dashboard-shell .shadow-2xl,
+.dashboard-shell .shadow-lg {
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .06);
+}
+
+.dashboard-shell [class*="hover:-translate"],
+.dashboard-shell [class*="hover:scale"] {
+    transform: none !important;
+}

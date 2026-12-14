@@ -28,6 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $request->user()?->syncToFirebaseCloud((string) $request->input('password'));
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

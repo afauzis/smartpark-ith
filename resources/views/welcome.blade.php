@@ -9,15 +9,20 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @keyframes welcome-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        .rise-in { animation: welcome-rise .65s ease both; }
-        .rise-delay-1 { animation-delay: .1s; }
-        .rise-delay-2 { animation-delay: .2s; }
-            html { scroll-behavior: smooth; }
-        @media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
+        html { scroll-behavior: auto; }
+        .rise-in, .rise-delay-1, .rise-delay-2 { animation: none !important; }
+        body.site-static *, body.site-static *::before, body.site-static *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+        body.site-static [class*="hover:-translate"], body.site-static [class*="hover:scale"] {
+            transform: none !important;
+        }
+        body.site-static .rounded-3xl { border-radius: 1rem; }
+        body.site-static .rounded-2xl { border-radius: .75rem; }
     </style>
 </head>
-<body class="bg-slate-50 font-sans antialiased text-slate-800">
+<body class="site-static bg-slate-50 font-sans antialiased text-slate-800">
     <nav class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="flex items-center gap-3" aria-label="SPARK ITH beranda">
@@ -25,6 +30,7 @@
                 <div class="hidden sm:block"><div class="text-lg font-black leading-tight text-slate-950">SPARK ITH</div><div class="text-xs font-bold uppercase tracking-[.2em] text-orange-600">Smart Parking</div></div>
             </a>
             <div class="flex items-center gap-3">
+                <a href="#download-aplikasi" class="hidden px-1.5 py-2 text-xs font-bold text-slate-600 sm:inline sm:px-2 sm:text-sm">Aplikasi Mobile</a>
                 @if (Route::has('login'))
                     @auth
                         <a href="{{ url('/dashboard') }}" class="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-orange-700 sm:px-4 sm:py-2.5 sm:text-sm">Buka Dashboard</a>
@@ -79,6 +85,34 @@
                 <div class="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:max-w-md">
                     <div class="rounded-2xl bg-emerald-50 p-4"><span class="block text-xs font-bold uppercase tracking-wider text-emerald-700">Tersedia</span><strong id="public-available" class="mt-1 block text-3xl font-black text-emerald-800">-</strong></div>
                     <div class="rounded-2xl bg-slate-50 p-4"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Total slot</span><strong id="public-total" class="mt-1 block text-3xl font-black text-slate-800">3</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="download-aplikasi" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div class="grid gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 p-6 text-white sm:p-10 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:p-14">
+                <div>
+                    <span class="text-xs font-black uppercase tracking-[.2em] text-orange-400">Pilihan akses</span>
+                    <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Gunakan SPARK dari mana saja.</h2>
+                    <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">Pantau ketersediaan parkir, simpan lokasi kendaraan, dan dapatkan informasi terbaru melalui website atau aplikasi mobile.</p>
+                    <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                        @if (config('services.mobile.android_url') || file_exists(public_path('downloads/spark-ith.apk')))
+                            <a href="{{ route('mobile.download.android') }}" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">Download Android (APK)</a>
+                        @else
+                            <span class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-400">Android segera tersedia</span>
+                        @endif
+                        @if (config('services.mobile.ios_url'))
+                            <a href="{{ config('services.mobile.ios_url') }}" target="_blank" rel="noopener" class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-600 px-5 py-3 text-sm font-black text-white">Download iOS</a>
+                        @else
+                            <span class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-400">iOS segera tersedia</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+                    <p class="text-xs font-black uppercase tracking-wider text-orange-400">Sebelum aplikasi tersedia</p>
+                    <h3 class="mt-2 text-xl font-black">Tetap bisa dipakai lewat web</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-400">Website SPARK tetap responsif dan bisa dibuka dari browser HP tanpa instalasi.</p>
+                    <a href="{{ route('login') }}" class="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 py-2.5 text-sm font-black text-slate-950">Masuk ke website</a>
                 </div>
             </div>
         </section>

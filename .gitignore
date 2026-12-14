@@ -30,4 +30,8 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *$py.class
+ALAT_IOT/config.py
+storage/app/private/firebase-service-account.json
+storage/app/firebase-auth.json
+/public/downloads/*.apk
 
