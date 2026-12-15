@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 
+# Stage 1: Build Frontend Assets (Vite / Tailwind)
 FROM node:22-alpine AS frontend
 WORKDIR /app
 COPY package*.json ./
@@ -9,6 +10,7 @@ COPY public ./public
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 RUN npm run build
 
+# Stage 2: PHP 8.3 Apache + Composer + Laravel App
 FROM php:8.3-apache
 WORKDIR /var/www/html
 
@@ -30,8 +32,9 @@ COPY --from=frontend /app/public/build ./public/build
 
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R ug+rwx storage bootstrap/cache
+    && chmod -R ug+rwx storage bootstrap/cache \
+    && chmod +x /var/www/html/start.sh
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "sed -i \"s/80/${PORT:-10000}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/*.conf && printf '%s' \"$FIREBASE_CREDENTIALS_JSON\" > /var/www/html/storage/app/firebase-auth.json && printf '%s' \"$AIVEN_CA_CERT\" > /var/www/html/storage/app/ca.pem && chown www-data:www-data /var/www/html/storage/app/firebase-auth.json /var/www/html/storage/app/ca.pem && php artisan storage:link || true; php artisan migrate --force || true; apache2-foreground"]
+CMD ["/var/www/html/start.sh"]
