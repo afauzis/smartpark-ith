@@ -9,26 +9,23 @@ COPY public ./public
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 RUN npm run build
 
-FROM composer:2 AS dependencies
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
-
 FROM php:8.3-apache
 WORKDIR /var/www/html
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip \
+    && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip git curl \
     && docker-php-ext-install bcmath intl pdo_mysql zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-COPY --from=dependencies /app/vendor ./vendor
 COPY . .
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
 COPY --from=frontend /app/public/build ./public/build
 
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
